@@ -1,0 +1,97 @@
+{
+  "enabled": true,
+  "sources": [
+    {
+      "id": "local",
+      "name": "WTAE",
+      "url": "https://www.wtae.com/local-news-rss",
+      "minutes": 10,
+      "kind": "rss",
+      "enabled": true
+    },
+    {
+      "id": "sports",
+      "name": "WTAE Sports",
+      "url": "https://www.wtae.com/sports-rss",
+      "minutes": 15,
+      "kind": "rss",
+      "enabled": true
+    },
+    {
+      "id": "public",
+      "name": "Pittsburgh’s Public Source",
+      "url": "https://www.publicsource.org/feed/",
+      "minutes": 60,
+      "kind": "rss",
+      "enabled": true
+    },
+    {
+      "id": "city",
+      "name": "Pittsburgh Public Safety",
+      "url": "https://www.pittsburghpa.gov/Safety/Alerts/Public-Safety-Blotter",
+      "minutes": 20,
+      "kind": "press",
+      "enabled": true
+    },
+    {
+      "id": "county",
+      "name": "Allegheny County",
+      "url": "https://www.alleghenycounty.us/News-Articles/Allegheny-County-Press-Releases",
+      "minutes": 60,
+      "kind": "press",
+      "enabled": true
+    },
+    {
+      "id": "obs",
+      "name": "NWS • Allegheny County Airport",
+      "url": "https://api.weather.gov/stations/KAGC/observations/latest",
+      "minutes": 15,
+      "kind": "obs",
+      "enabled": true
+    },
+    {
+      "id": "forecast",
+      "name": "NWS Pittsburgh",
+      "url": "https://api.weather.gov/gridpoints/PBZ/78,66/forecast",
+      "minutes": 30,
+      "kind": "forecast",
+      "enabled": true
+    },
+    {
+      "id": "alert",
+      "name": "NWS alerts",
+      "url": "https://api.weather.gov/alerts/active?point=40.4406,-79.9959",
+      "minutes": 5,
+      "kind": "alert",
+      "enabled": true
+    }
+  ],
+  "sections": {
+    "latest": "What's Happening",
+    "sports": "Black & Gold",
+    "weather": "Weather N’at",
+    "traffic": "Traffic N’at",
+    "around": "Around the Burgh",
+    "odd": "What the Hell, Pittsburgh?",
+    "reactions": "Yinz Said What?",
+    "events": "Things to Do",
+    "jagoff": "Jagoff of the Day",
+    "brief": "Today in a Nutshell",
+    "breaking": "Breaking News"
+  },
+  "shop": {
+    "title": "Local Jagoff Crown Original Hoodie",
+    "url": "https://www.localjagoff.com/product/475474242",
+    "enabled": true
+  },
+  "edits": {
+    "https://www.wtae.com/article/highmark-first-night-celebration-new-year/74819228": {
+      "title": "First Night moves to Arts Landing for Pittsburgh’s New Year’s Eve celebration",
+      "summary": "Festivities start at 9 p.m. Downtown. Watch for closures on Stanwix Street and Penn Avenue before the ice sculptures, food trucks and performers take over.",
+      "pin": true,
+      "category": "events",
+      "until": "2027-01-01T05:00:00Z"
+    }
+  },
+  "posts": []
+}
