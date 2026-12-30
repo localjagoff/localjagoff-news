@@ -31,6 +31,7 @@ def category(t,src=''):
     if src=='sports' or re.search(r'\b(steelers?|pens|penguins?|pirates?|pitt|penn state|wpial|panthers|pnc park|nfl|nhl)\b',t,re.I): return 'sports'
     if re.search(r'\b(tunnel|parkway|traffic|detour|commut\w*|lane|roadway|tolling|I-\d+|turnpike|crash\w*|road clos\w*|bridge clos\w*|PRT)\b',t,re.I): return 'traffic'
     if re.search(r'\b(concerts?|events?|festivals?|weekend|first night|celebration|ski|laurel mountain|parade|things to do|fireworks|ice rink|museum)\b',t,re.I): return 'events'
+    if re.search(r'\b(shooting|threat|dead|fugitive|fire|killed|missing|fatal|murder)\b',t,re.I): return 'latest'
     if re.search(r'\b(restaurant|business|neighborhood|opens?|clos\w*|tea|cafe|pizza|bakery|bar|coffee|zoo|brewery|food|school)\b',t,re.I) or src=='public': return 'around'
     return 'latest'
 def article(s,t,u,d,by='',day=False):
@@ -70,10 +71,11 @@ def parse(s,b):
 def refresh(s,old,weather,prior):
     i=s['id']
     h=old.copy() if old.get('key')==uid(s['url']) else {}
+    if h.get('interval')!=s['minutes']: h={} 
     if not h: prior=[]
     if NOW<h.get('next',0): return h,prior
     headers={k:h[v] for k,v in [('If-None-Match','etag'),('If-Modified-Since','modified')] if h.get(v)}
-    h.update(key=uid(s['url']),attempts=h.get('attempts',0)+1,checked=iso(NOW))
+    h.update(key=uid(s['url']),interval=s['minutes'],attempts=h.get('attempts',0)+1,checked=iso(NOW))
     retry=0
     try:
         try:
@@ -151,7 +153,7 @@ def run():
     raw={}
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         for s,(h,value) in zip(active,pool.map(task,active)):
-            i=s['id']; health[i]=h; raw[i]=value
+            i=s['id']; h['name']=s['name'];health[i]=h; raw[i]=value
             if s['kind'] in ('obs','alert','forecast'):
                 if value and h.get('success') and NOW-stamp(h['success'])<(900 if i=='alert' else 7200): wx[i]=value
             else: rows+=value

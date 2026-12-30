@@ -22,7 +22,7 @@ class News(unittest.TestCase):
     def test_backoff(self):
         for code in [304,429,503]:
             with patch.object(c,'get',side_effect=HTTPError('',code,'',{'Retry-After':'3600'},None)):
-                h,a=c.refresh(self.s,dict(key=c.uid(self.s['url'])),False,[self.a])
+                h,a=c.refresh(self.s,dict(key=c.uid(self.s['url']),interval=10),False,[self.a])
                 self.assertEqual(a,[self.a])
                 if code!=304:self.assertGreaterEqual(h['next'],c.NOW+3600)
                 else:self.assertEqual(h['fail'],0)
@@ -33,5 +33,5 @@ class News(unittest.TestCase):
         self.assertEqual(c.parse({'kind':'obs'},b)['f'],50)
     def test_dont_poll(self):
         with patch.object(c,'get') as get:
-            c.refresh(self.s,dict(key=c.uid(self.s['url']),next=c.NOW+30),False,[])
+            c.refresh(self.s,dict(key=c.uid(self.s['url']),interval=10,next=c.NOW+30),False,[])
             get.assert_not_called()
