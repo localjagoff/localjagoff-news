@@ -347,3 +347,22 @@ figcaption {
     #1110 84%
   );
 }
+
+.lead-rink {
+  background-image: url(/rink.jpg);
+}
+.lead-college {
+  background-image: url(/college.jpg);
+}
+.lead-murray {
+  background-image: url(/murray.jpg);
+}
+.lead-river {
+  background-image: url(/river.jpg);
+}
+figcaption a {
+  text-decoration: underline;
+}
+figcaption {
+  overflow-wrap: anywhere;
+}

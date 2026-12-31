@@ -9,6 +9,14 @@ const escape = (s) =>
 const url = (a) => root + "/story/" + a.id;
 export function photo(a) {
   const t = a.title;
+  if (/Penn State|Nittany Lions/i.test(t))
+    return ["college.jpg", "Beaver Stadium, home of Penn State football"];
+  if (/Penguins|Crosby|PPG Paints/i.test(t))
+    return ["rink.jpg", "PPG Paints Arena, Pittsburgh"];
+  if (/Squirrel Hill|Allderdice/i.test(t))
+    return ["murray.jpg", "Murray Avenue in Squirrel Hill"];
+  if (/barge|deckhand|Gateway Clipper|Monongahela/i.test(t))
+    return ["river.jpg", "Bridges across the Monongahela River"];
   if (/Allegheny Passage/i.test(t))
     return ["trail.jpg", "Great Allegheny Passage at Ohiopyle State Park"];
   if (/steelers?|acrisure|Allar|McCarthy/i.test(t))
@@ -96,9 +104,9 @@ export function detail(base, a) {
     '"><figcaption>File photo · ' +
     e(caption) +
     " · " +
-    (img === "trail.jpg"
-      ? '<a href="https://commons.wikimedia.org/wiki/File:Entering_Ohiopyle_State_Park_boundary_(50045729842).jpg">daveynin</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, resized and cropped'
-      : "Cbaile19, CC0") +
+    '<a href="/photos#' +
+    img.split(".")[0] +
+    '">Photo credit and license ↗</a>' +
     "</figcaption></figure>" +
     [
       a.summary,

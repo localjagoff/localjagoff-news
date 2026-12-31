@@ -102,6 +102,7 @@ export class PittsburghIndex {
       const state = await this.storage.get("state");
       if (!state?.data) await this.refresh("initial");
       else {
+        for (const a of state.data.stories) a.photo = photo(a);
         this.cached = JSON.stringify(state.data);
         this.checked = Date.parse(state.data.updated);
       }
@@ -116,7 +117,7 @@ function db(env) {
   return env.FEED.get(env.FEED.idFromName("pittsburgh-v2"));
 }
 async function current(env, ctx) {
-  const key = root + "/api/news.json",
+  const key = root + "/api/news.json?schema=3",
     cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;

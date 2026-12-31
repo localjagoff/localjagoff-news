@@ -437,9 +437,9 @@ function article(a) {
     "<figcaption>File photo · " +
     esc(photo(a)[1]) +
     " · " +
-    (photo(a)[0] === "trail.jpg"
-      ? '<a href="https://commons.wikimedia.org/wiki/File:Entering_Ohiopyle_State_Park_boundary_(50045729842).jpg">daveynin</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, resized and cropped'
-      : "Cbaile19, CC0") +
+    '<a href="/photos#' +
+    esc(photo(a)[0].split(".")[0]) +
+    '">Photo credit and license ↗</a>' +
     "</figcaption></figure>" +
     credit(a) +
     actions(a) +
@@ -518,7 +518,7 @@ function section(k) {
   }
   if (k === "about")
     return (
-      '<h1>About the roundup</h1><p>Local Jagoff gathers public Pittsburgh headlines and links to the people who reported them. Follow the source for the full story and any corrections. File photos show local landmarks for context.</p><p>Humor and reader reactions need editorial approval. For corrections, contact <a href="mailto:hello@localjagoff.com">Local Jagoff</a>.</p><p>Bookmarks and preferences stay in this browser. Cloudflare serves the site and its five-minute news index. GitHub Pages provides backup data. When alert checks run late, your browser asks weather.gov for Pittsburgh alerts directly. These providers receive standard web requests. We count visits, section and story views, completed share actions, audio starts and shop clicks using static requests. Trending uses daily counts of browser-initiated article opens. It excludes known bots and stores no reader identifier. Only the last visit date stays on this device to estimate returning browsers. No unique reader ID, search text or referral URL is sent. Global Privacy Control or Do Not Track turns these counts off.</p><p>To install, choose Add to Home Screen in your browser’s share or menu options.</p><p>Trail photo by <a href="https://commons.wikimedia.org/wiki/File:Entering_Ohiopyle_State_Park_boundary_(50045729842).jpg">daveynin</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, resized and cropped. City photography by <a href="https://commons.wikimedia.org/wiki/File:Pittsburgh_Skyline_from_Mount_Washington,_2015-09-30,_01_nr.jpg">Cbaile19, CC0</a>.</p><h2>Last successful checks</h2>' +
+      '<h1>About the roundup</h1><p>Local Jagoff gathers public Pittsburgh headlines and links to the people who reported them. Follow the source for the full story and any corrections. File photos show local landmarks for context.</p><p>Humor and reader reactions need editorial approval. For corrections, contact <a href="mailto:hello@localjagoff.com">Local Jagoff</a>.</p><p>Bookmarks and preferences stay in this browser. Cloudflare serves the site and its five-minute news index. GitHub Pages provides backup data. When alert checks run late, your browser asks weather.gov for Pittsburgh alerts directly. These providers receive standard web requests. We count visits, section and story views, completed share actions, audio starts and shop clicks using static requests. Trending uses daily counts of browser-initiated article opens. It excludes known bots and stores no reader identifier. Only the last visit date stays on this device to estimate returning browsers. No unique reader ID, search text or referral URL is sent. Global Privacy Control or Do Not Track turns these counts off.</p><p>To install, choose Add to Home Screen in your browser’s share or menu options.</p><p><a href="/photos">Photographers and licenses ↗</a></p><h2>Last successful checks</h2>' +
       Object.entries(data.health)
         .map(
           ([i, h]) =>

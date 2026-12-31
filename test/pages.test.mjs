@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detail, xml } from "../pages.mjs";
+import { detail, xml, photo } from "../pages.mjs";
 import { readFileSync } from "node:fs";
 const article = {
   id: "abcd",
@@ -28,4 +28,24 @@ test("RSS and sitemap", () => {
   const d = { stories: [article] };
   assert(xml(d, true).includes("news.localjagoff.com/story/abcd"));
   assert(xml(d, false).includes("A &amp; B"));
+});
+test("Editorial images have local files and photo credits", () => {
+  const credits = readFileSync("public/photos.html", "utf8");
+  for (const title of [
+    "Penguins",
+    "Squirrel Hill",
+    "Penn State",
+    "Gateway Clipper",
+    "Allegheny Passage",
+    "Steelers",
+    "City Hall",
+    "Waymo",
+    "Giant Eagle",
+    "First Night",
+  ]) {
+    const [file] = photo({ title });
+    assert(readFileSync("public/" + file).length > 1024);
+    assert(credits.includes('id="' + file.split(".")[0] + '"'));
+    assert(credits.includes('src="/' + file + '"'));
+  }
 });
