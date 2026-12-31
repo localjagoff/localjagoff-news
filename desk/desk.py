@@ -112,6 +112,7 @@ def validate(c):
             <= {
                 "title",
                 "summary",
+                "body",
                 "category",
                 "pin",
                 "hidden",
@@ -121,6 +122,8 @@ def validate(c):
                 "until",
             }
         )
+        if "body" in v:
+            require(isinstance(v["body"], list) and len(v["body"]) <= 12 and all(isinstance(x, str) and len(x)<4000 for x in v["body"]))
         if v.get("until"):
             datetime.datetime.fromisoformat(v["until"])
     for p in c["posts"]:
