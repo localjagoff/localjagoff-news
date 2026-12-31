@@ -533,10 +533,13 @@ export async function update(c, prev = {}, now = Date.now(), read = pull) {
   };
   return { raw, data };
 }
-export async function config(last) {
+export async function config(last, read = pull, now = Date.now()) {
   try {
-    const result = await pull(
-      "https://raw.githubusercontent.com/localjagoff/localjagoff-news/main/settings.json",
+    // GitHub caches raw files for five minutes. One shared URL per collection
+    // window avoids replaying the previous edition just as a new one goes live.
+    const result = await read(
+      "https://raw.githubusercontent.com/localjagoff/localjagoff-news/main/settings.json?window=" +
+        Math.floor(now / 300000),
       {},
     );
     const c = JSON.parse(result.body);

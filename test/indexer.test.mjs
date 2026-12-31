@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { update, parse, idFor, same } from "../indexer.mjs";
+import { update, parse, idFor, same, config } from "../indexer.mjs";
 const now = Date.parse("2026-12-31T02:00Z"),
   src = {
     id: "local",
@@ -11,6 +11,24 @@ const now = Date.parse("2026-12-31T02:00Z"),
     enabled: true,
   };
 const c = { sources: [src], edits: {}, posts: [], enabled: true };
+test("new settings window and safe fallback for delayed editorial data", async () => {
+  const urls = [];
+  const readConfig = async (url) => {
+    urls.push(url);
+    return { body: JSON.stringify({ ...c, sections: {} }) };
+  };
+  for (const stamp of [now, now + 1000, now + 300000]) {
+    assert.equal((await config(c, readConfig, stamp)).ok, true);
+  }
+  assert.equal(urls[0], urls[1]);
+  assert.notEqual(urls[0], urls[2]);
+  assert.deepEqual(
+    await config(c, async () => {
+      throw Error();
+    }),
+    { c, ok: false },
+  );
+});
 const read = async () => ({
   body: "<rss><item><title>Gateway Clipper boat fire in Pittsburgh</title><link>https://news.example.org/fire</link><pubDate>2026-12-31T01:58:00Z</pubDate></item></rss>",
   etag: "tag",

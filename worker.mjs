@@ -1,4 +1,4 @@
-import { update, config } from "./indexer.mjs";
+import { update, config, idFor } from "./indexer.mjs";
 import { detail, photo, xml } from "./pages.mjs";
 import defaults from "./settings.json";
 import recordings from "./public/audio/editions.json";
@@ -39,7 +39,12 @@ export class PittsburghIndex {
   }
   async tick(trigger) {
     const prior = (await this.storage.get("state")) || {};
-    if (Date.now() - Date.parse(prior.data?.updated) < 210000) return;
+    this.release ??= await idFor(JSON.stringify(defaults));
+    if (
+      prior.release === this.release &&
+      Date.now() - Date.parse(prior.data?.updated) < 210000
+    )
+      return;
     const { c, ok } = await config(prior.c || defaults);
     const next = await update(c, prior);
     next.data.trending = [];
@@ -69,6 +74,7 @@ export class PittsburghIndex {
     next.data.brief.recordings = recordings;
     next.data.previous = prior.data?.updated;
     next.c = c;
+    next.release = this.release;
     await this.storage.put("state", next);
     this.cached = JSON.stringify(next.data);
     this.checked = Date.parse(next.data.updated);
@@ -102,6 +108,12 @@ export class PittsburghIndex {
       const state = await this.storage.get("state");
       if (!state?.data) await this.refresh("initial");
       else {
+        // Refresh once per deployed settings change, retaining source timers.
+        this.release ??= await idFor(JSON.stringify(defaults));
+        if (state.release !== this.release) {
+          await this.refresh("release").catch(() => {});
+          if (this.cached) return new Response(this.cached);
+        }
         for (const a of state.data.stories) a.photo = photo(a);
         state.data.brief.recordings = recordings;
         this.cached = JSON.stringify(state.data);
@@ -118,7 +130,7 @@ function db(env) {
   return env.FEED.get(env.FEED.idFromName("pittsburgh-v2"));
 }
 async function current(env, ctx) {
-  const key = root + "/api/news.json?schema=3",
+  const key = root + "/api/news.json?schema=4",
     cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;
