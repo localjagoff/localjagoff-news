@@ -27,7 +27,10 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/barlow-condensed.woff2" as="font" crossorigin />
     <link rel="stylesheet" href="/site.css" />
-    <script defer src="/app.js"></script>
+    <link rel="canonical" href="https://news.localjagoff.com/" id="canonical" />
+<link rel="alternate" type="application/rss+xml" href="/updates.xml" title="Pittsburgh updates" />
+<link rel="stylesheet" href="/phase.css" />
+<script defer src="/player.js"></script><script defer src="/app.js"></script>
   </head>
   <body>
     <a class="skip" href="#content">Skip to news</a>
@@ -41,7 +44,7 @@
         </div>
       </div>
       <div class="wrap flex mast">
-        <a class="brand" href="#home"
+        <a class="brand" href="/"
           ><img src="/small.png" alt="" width="62" height="62" /><span
             >Local Jagoff <b>News</b></span
           ></a
@@ -83,7 +86,7 @@
       <p>Checking Pittsburgh headlines…</p>
       <noscript
         >Enable JavaScript to read the news or
-        <a href="https://localjagoff.github.io/localjagoff-news/briefing.json"
+        <a href="/api/briefing.json"
           >open the text briefing</a
         >.</noscript
       >
@@ -92,7 +95,7 @@
       <div class="wrap">
         <strong>Local Jagoff News</strong>
         <div class="footlinks">
-          <a href="#about">About & sources</a><a href="#brief">Daily briefing</a
+          <a href="#reactions">The Comment Section</a><a href="#about">About & sources</a><a href="#brief">Daily briefing</a
           ><a href="#saved">Saved</a
           ><a href="https://www.facebook.com/profile.php?id=61588908282648"
             >Facebook ↗</a

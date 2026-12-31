@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /count.txt
+Sitemap: https://news.localjagoff.com/sitemap.xml

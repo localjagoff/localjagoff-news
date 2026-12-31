@@ -5,7 +5,7 @@
       "id": "local",
       "name": "WTAE",
       "url": "https://www.wtae.com/local-news-rss",
-      "minutes": 5,
+      "minutes": 15,
       "kind": "rss",
       "enabled": true
     },
@@ -13,7 +13,7 @@
       "id": "sports",
       "name": "WTAE Sports",
       "url": "https://www.wtae.com/sports-rss",
-      "minutes": 10,
+      "minutes": 15,
       "kind": "rss",
       "enabled": true
     },
@@ -21,7 +21,7 @@
       "id": "public",
       "name": "Pittsburgh’s Public Source",
       "url": "https://www.publicsource.org/feed/",
-      "minutes": 60,
+      "minutes": 15,
       "kind": "rss",
       "enabled": true
     },
@@ -70,7 +70,7 @@
       "name": "Pennsylvania Capital-Star",
       "url": "https://penncapital-star.com/feed/localFeed/",
       "kind": "rss",
-      "minutes": 60,
+      "minutes": 15,
       "enabled": true
     },
     {
@@ -101,6 +101,20 @@
     "enabled": true
   },
   "edits": {
+    "https://www.wtae.com/article/gap-trail-repairs-after-rockslide/74821144": {
+      "title": "Work on closed stretch of Great Allegheny Passage expected Jan. 4",
+      "summary": "Ohiopyle State Park expects work to begin in January after a deadly October rockslide. The trail remains closed between mile markers 87 and 89.",
+      "body": [
+        "The slide near Connellsville killed a woman and injured her husband in October.",
+        "State conservation staff and outside specialists have evaluated the site. A contractor is expected to start the first phase of work Jan. 4.",
+        "The park has asked people to stay out of the closed section until crews finish. It has yet to announce a reopening date."
+      ],
+      "category": "around"
+    },
+    "https://www.pittsburghpa.gov/News-articles/Public-Safety-Blotter/Pittsburgh-Fire-EMS-Respond-to-Small-Fire-on-Gateway-Clipper-Boat": {
+      "title": "Firefighters contain Gateway Clipper boat fire",
+      "summary": "Pittsburgh crews responded to a fire aboard a Gateway Clipper boat Tuesday afternoon. No passengers were aboard when life jackets caught fire during welding work."
+    },
     "https://www.wtae.com/article/highmark-first-night-celebration-new-year/74819228": {
       "title": "First Night moves to Arts Landing for Pittsburgh’s New Year’s Eve celebration",
       "summary": "First Night kicks off at 9 p.m. Downtown on Dec. 31. Watch for closures on Stanwix Street and Penn Avenue before the ice sculptures, food trucks and performers take over.",
@@ -167,6 +181,132 @@
     },
     "https://www.wtae.com/article/victoria-pittsburgh-zoo-elephant-dies/74811362": {
       "summary": "Victoria, the first elephant calf born at the Pittsburgh Zoo, has died at 27. She had moved to the zoo’s conservation center in Somerset to join her sister."
+    },
+    "https://www.pittsburghpa.gov/News-articles/Public-Safety-NewsPRs/2026/Pittsburgh-Police-Crime-Scene-Unit-Receives-Federal-Grant-to-Enhance-Evidence-Collection-and-Upgrade-Forensic-Capabilities": {
+      "title": "Pittsburgh police get nearly $250,000 for crime scene work",
+      "summary": "A federal grant will help Pittsburgh detectives collect and process evidence. Part of the money will also support the people who do that work.",
+      "body": [
+        "The city put the award at $249,910. Pennsylvania’s Commission on Crime and Delinquency administers the federal Byrne grant.",
+        "The Crime Scene Unit plans to upgrade its forensic tools and make them easier for investigators to access. The award also covers hiring and retention efforts.",
+        "Police Chief Jason Lando says he wants to shorten the wait for evidence processing. The announcement gives no estimate of how much time the upgrades could save."
+      ]
+    },
+    "https://www.wtae.com/article/aaron-rodgers-giants-quarterback-rumors/74819629": {
+      "title": "Giants weighed a move for former Steelers quarterback Aaron Rodgers",
+      "summary": "Injuries to two quarterbacks put New York in the market for help. ESPN’s sources described a deal with Rodgers as unlikely.",
+      "category": "sports"
+    },
+    "https://www.wtae.com/article/beaver-county-fugitive-captured-at-aliquippa-restaurant/74816870": {
+      "title": "Aliquippa police report arrest on federal warrant",
+      "summary": "Police say a man wanted for escaping federal custody ran when officers approached him at a Sheffield Road restaurant. He was taken into custody after a search nearby."
+    },
+    "https://www.wtae.com/article/wilkinsburg-police-charge-woman-shooting-school-bus-stop-threat/74813048": {
+      "title": "Wilkinsburg police file charges over two December incidents",
+      "summary": "Police allege a woman threatened gun violence at a school bus stop near Hill and Center. Investigators also charged her in a separate shooting weeks apart."
+    },
+    "https://www.publicsource.org/year-in-review-2026-pittsburgh-news/": {
+      "title": "Seventeen questions Pittsburgh takes into 2027",
+      "summary": "Public Source ends the year by tracing the local stories still in motion. Its reporters look at issues facing UPMC and the first year of the O’Connor administration.",
+      "category": "latest"
+    },
+    "https://www.wtae.com/article/braddock-barge-incident-hands-amputated/74791395": {
+      "title": "Deckhand seriously injured at Braddock Lock and Dam",
+      "summary": "Police say mooring lines caught a worker’s hands as he secured a barge on the Monongahela River. The Christmas Eve accident required hospital treatment."
+    },
+    "https://www.wtae.com/article/police-person-of-interest-in-custody-following-deadly-shooting-in-pittsburgh/74809587": {
+      "title": "Homicide charge filed after Marshall Avenue shooting",
+      "summary": "Pittsburgh police charged a 21-year-old Uniontown man after a fatal shooting at a North Side home. The city says he also faces a firearms charge.",
+      "body": [
+        "Zone 1 officers responded to the 1100 block of Marshall Avenue shortly after 5 a.m. Tuesday. They found a man dead on the first floor.",
+        "Police said they took a person into custody near Route 65 and California Avenue. The city later updated its initial report to announce the charges.",
+        "WTAE reported that the gathering took place in a short-term rental in Marshall-Shadeland. The charges are allegations."
+      ]
+    },
+    "https://www.pittsburghpa.gov/News-articles/Public-Safety-Blotter/UPDATE-Police-Police-Zone-1-Respond-to-Homicide-in-Marshall-Shadeland": {
+      "title": "Homicide charge filed after Marshall Avenue shooting",
+      "summary": "Police found a man dead inside a home on Marshall Avenue. The city later announced homicide and firearms charges against a 21-year-old."
+    },
+    "https://www.wtae.com/article/thoughtful-and-deliberate-allegheny-county-council-members-reflect-on-vp-john-palmieres-resignation-after-15-years-of-service/74813238": {
+      "title": "John Palmiere leaves Allegheny County Council after 15 years",
+      "summary": "Palmiere told colleagues in a letter that his resignation took effect immediately. His departure leaves the District 6 seat vacant."
+    },
+    "https://www.wtae.com/article/cuban-americans-wait-and-see-what-comes-next-after-recent-us-airstrikes/74813129": {
+      "title": "Pittsburgh’s Cuban American community weighs uncertainty after airstrikes",
+      "summary": "WTAE spoke with local Cuban Americans about the U.S. strikes on Cuba. Some saw a chance for political change while others were waiting to see the consequences."
+    },
+    "https://www.wtae.com/article/reward-for-help-westmoreland-man-mysterious-death/74813111": {
+      "title": "State police seek leads in Westmoreland County death",
+      "summary": "Investigators are offering a reward for information about the death of Kevin Carlock of West Newton. His remains turned up in Hempfield Township nearly 18 months after he disappeared."
+    },
+    "https://www.wtae.com/article/pittsburgh-gateway-clipper-boat-fire/74812490": {
+      "title": "Welding sparks a fire on a Gateway Clipper boat",
+      "summary": "Officials say life jackets caught fire during welding work Tuesday afternoon. One person went to the hospital and no passengers were aboard.",
+      "body": [
+        "Crews responded around 1:30 p.m. The fire stayed inside the metal enclosure where the flotation gear was stored.",
+        "Firefighters put it out quickly. Public safety officials described the damage as minor."
+      ]
+    },
+    "https://www.wtae.com/article/hall-of-fame-roethlisberger-voting/74811840": {
+      "title": "Ben Roethlisberger advances in Hall of Fame voting",
+      "summary": "The former Steelers quarterback is one of 13 players through the latest round for the class of 2027. He’s the only former Steeler left in that group.",
+      "category": "sports"
+    },
+    "https://www.wtae.com/article/steelers-playoff-path/74804860": {
+      "title": "Steelers need a win and help to stay in playoff contention",
+      "summary": "Pittsburgh’s path starts with beating Tennessee. The Steelers also need a result elsewhere to go their way after a rough Week 16 against Carolina.",
+      "category": "sports"
+    },
+    "https://www.publicsource.org/squirrel-hill-tea-meccha-matcha-peel/": {
+      "title": "Nine ways to stop for tea in Squirrel Hill",
+      "summary": "Around Forbes and Murray, tea shops are finding different audiences on the same few blocks. Public Source counted nine tea businesses in the neighborhood.",
+      "body": [
+        "Several newer shops are courting younger customers with fruit teas, matcha and bubble tea.",
+        "Dobrá Tea has been on Murray Avenue since 2013. Its selection includes traditional oolongs, green teas and herbal blends.",
+        "The neighborhood guide started as a print zine. It offers a useful way to pick a stop based on what you like in your cup."
+      ]
+    },
+    "https://www.publicsource.org/pittsburgh-kids-zines-museumlab/": {
+      "title": "Pittsburgh kids tell their own stories in handmade zines",
+      "summary": "A regional project invited young writers to turn memories and imagined worlds into small books. One Wilkinsburg family went back through home videos to get started.",
+      "body": [
+        "Public Source and the Children’s Museum of Pittsburgh teamed up on the invitation.",
+        "For seven-year-old Saya Das, the project offered a shot at a long-held goal of putting a book of her own in the local library."
+      ]
+    },
+    "https://penncapital-star.com/food-insecurity/amid-holiday-demand-surge-pa-food-banks-get-good-news-with-revived-federal-funding-program/": {
+      "title": "Federal farm bill restores purchasing help for food banks",
+      "summary": "Food banks will get help buying directly from nearby farms in 2027 and 2028. The spending measure comes as Pennsylvania families face rising household costs.",
+      "body": [
+        "The farm bill signed Dec. 23 sets aside $200 million nationwide over two years. Pennsylvania’s share is a separate question.",
+        "A similar purchasing program ended in 2025. State agriculture officials estimated Pennsylvania lost $13 million it expected to pass along to farmers.",
+        "The program gives farmers a buyer for their produce and local food banks a way to restock as demand rises."
+      ],
+      "category": "around"
+    },
+    "https://www.publicsource.org/squirrel-hill-teens-friendship-circle-jcc/": {
+      "title": "Two Allderdice clubs bring more than 60 teens to the craft table",
+      "summary": "Students at Pittsburgh Allderdice turned their library into a workshop for an hour. The group made felt pumpkins and painted rocks for local organizations.",
+      "body": [
+        "The project brought Dice Friends and Crafts for Change together for the first time.",
+        "Students planned donations to Eastminster Presbyterian Church, the Salvation Army and animal rescue group Paws Across Pittsburgh."
+      ]
+    },
+    "https://www.pittsburghpa.gov/News-articles/Public-Safety-Blotter/2026/Police-Fire-and-EMS-Respond-to-Collison-on-Ohio-River-Blvd": {
+      "title": "Two drivers stable after head-on crash on Route 65",
+      "summary": "Police are investigating a suspected wrong-way crash near the Beaver Avenue ramp. Both drivers were initially in critical condition and have since improved.",
+      "body": [
+        "Investigators say an SUV appeared to be heading against traffic in the southbound lanes. An approaching pickup driver tried to get out of its path.",
+        "Pittsburgh EMS took both drivers to hospitals. The city said neither vehicle had passengers."
+      ],
+      "category": "traffic"
+    },
+    "https://www.pittsburghpa.gov/News-articles/Public-Safety-Blotter/Pittsburgh-Fire-Responds-to-Structure-Fire-in-Central-Northside": {
+      "title": "Crews put out a fire at an empty Central Northside building",
+      "summary": "Firefighters found flames on the second floor of a commercial property on Behan Street. The city reported no injuries.",
+      "body": [
+        "The call came in around 12:30 p.m. on Dec. 28 for the 900 block of Behan.",
+        "Crews brought the one-alarm fire under control quickly. The city’s initial account left the cause under investigation."
+      ]
     }
   },
   "posts": []

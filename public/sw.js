@@ -1,7 +1,7 @@
-const version = "lj-news-3",
+const version = "lj-news-5",
   files = [
     "/",
-    "/app.js",
+    "/app.js","/player.js","/phase.css","/audio/editions.json",
     "/site.css",
     "/city.webp",
     "/wave.svg",

@@ -88,11 +88,25 @@ async function pull(url,validator){
 export async function update(c,prev={},now=Date.now(),read=pull){
  const health={},raw={},weather={},rows=[],active=c.sources.filter(x=>x.enabled).slice(0,24);
  const old=new Map((prev.data?.stories||[]).map(a=>[a.id,a]));
+ // The US publisher feeds are part of the independent, existing Pages edition.
+ // Cloudflare returned 451. Don't retry these URLs here or claim a newer check.
+ let editionRead;
  async function check(s){
  if(!/^[a-z0-9_-]{2,25}$/.test(s.id)||!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\//i.test(s.url))return;
  const i=s.id,h={...(prev.data?.health?.[i]||{}),name:s.name},key=await idFor(s.url);
  let value=prev.raw?.[i];
  if(h.key!==key){value=undefined;delete h.etag;delete h.modified;h.next=0;delete h.success}
+ if(['local','sports'].includes(i)&&new URL(s.url).hostname==='www.wtae.com'){
+ if(c.enabled)try{
+ editionRead??=read('https://localjagoff.github.io/localjagoff-news/headlines.json',{}).then(r=>JSON.parse(r.body))
+ const copy=await editionRead, info=copy.health[i];
+ if(!info?.success||ms(info.success)>now+60000||info.error||copy.paused)throw Error()
+ if(!h.success||ms(info.success)>=ms(h.success)){
+ value=copy.raw[i].filter(a=>a.links[0]?.source===i&&a.links[0].url.startsWith('https://www.wtae.com/')).map(({id,title,date,category,links})=>({id,title,date,category,links:links.slice(0,1)}))
+ Object.assign(h,{key,interval:s.minutes,success:info.success,checked:info.checked,error:'',bytes:info.bytes,via:'GitHub edition',direct:'HTTP 451',attempts:(h.attempts||0)+1})
+ }
+ }catch{h.error='Publisher edition delayed'}
+ } else {
  const interval=Math.max(5,s.minutes)*60000;
  if(c.enabled&&(h.interval!==s.minutes||now>=(h.next||0))){
  Object.assign(h,{key,interval:s.minutes,checked:dt(now),attempts:(h.attempts||0)+1});
@@ -107,6 +121,7 @@ export async function update(c,prev={},now=Date.now(),read=pull){
  h.fail=(h.fail||0)+1;h.errors=(h.errors||0)+1;h.next=now+Math.max(retry,Math.min(6*HOUR,interval*2**Math.min(5,h.fail-1)));
  h.error=/^(HTTP \d+|empty feed|unsafe feed|oversize feed|observation delayed|forecast delayed)$/.test(e.message)?e.message:'fetch or parse failed'
  }}
+ }
  health[i]=h;if(value===undefined)return;
  raw[i]=value;
  if(['alert','forecast','obs'].includes(s.kind)){

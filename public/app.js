@@ -62,12 +62,12 @@ let data,
   labels = {},
   timer,
   saved = get("lj-saved", {}),
-  voice,
+  fallback=false,
   edition,
-  playing = false,
+
   offline = false;
 const route = () =>
-    location.hash === "#content" ? "home" : location.hash.slice(1) || "home",
+    location.hash === "#content" ? (location.pathname.startsWith("/story/") ? location.pathname.slice(1) : "home") : location.hash.slice(1) || (location.pathname.startsWith("/story/") ? location.pathname.slice(1) : "home"),
   live = (a) => Date.parse(a.expires) > now(),
   byId = (id) => stories.find((a) => a.id === id) || saved[id];
 const link = (k, t) =>
@@ -79,7 +79,7 @@ const link = (k, t) =>
   esc(t || labels[k]) +
   "</a>";
 const go = (a, t) =>
-  '<a href="#story/' + a.id + '">' + esc(t || a.title) + "</a>";
+  '<a href="/story/' + a.id + '">' + esc(t || a.title) + "</a>";
 const button = (k, t) => '<a class="button" href="#' + k + '">' + t + "</a>";
 const title = (k, t) =>
   '<div class="headline"><h2>' +
@@ -108,7 +108,7 @@ const credit = (a) =>
   '<div class="credit">' +
   esc(a.links[0]?.by ? "By " + a.links[0].by + " · " + source(a) : source(a)) +
   " · " +
-  when(a) +
+  when(a) + (a.updated ? " · Updated "+date(a.updated)+" "+time(a.updated):"") +
   "</div>";
 function actions(a, share = true) {
   return (
@@ -131,14 +131,14 @@ function actions(a, share = true) {
     "</div>"
   );
 }
-const line = (a, full = false) =>
-  '<article class="line"><div>' +
-  credit(a) +
-  "<h3>" +
-  go(a) +
-  "</h3></div>" +
-  actions(a, full) +
-  "</article>";
+
+const photo=a=>a.photo||(/Allegheny Passage/i.test(a.title)&&["trail.jpg","Great Allegheny Passage at Ohiopyle State Park"])||(/steelers?|McCarthy|Allar/i.test(a.title)?['sports.jpg','Acrisure Stadium']:(a.category==='traffic'?['road.jpg','Rachel Carson Bridge']:a.category==='sports'?['bridge.webp','Roberto Clemente Bridge']:a.category==='around'?['street.jpg','Penn Avenue']:['city.webp','Pittsburgh skyline']));
+const imageFor=(a,large=false)=>{
+ const [file,caption]=photo(a);
+ const path=/^[a-z]+\.(webp|jpg)$/.test(file)?file:'city.webp';
+ return '<img src="/'+path+'" class="'+(large?'feature':'thumb')+'" alt="File photo · '+esc(caption)+'" '+(large?'':'loading="lazy"')+' decoding="async">'
+};
+const line=(a)=>'<article class="line"><div class="copy">'+credit(a)+'<h3>'+go(a)+'</h3>'+(a.summary?'<p class="deckline">'+esc(a.summary)+'</p>':'')+'</div><a class="thumbLink" tabindex="-1" aria-hidden="true" href="/story/'+a.id+'">'+imageFor(a)+'</a>'+actions(a,true)+'</article>';
 const lines = (arr, full = false) => arr.map((a) => line(a, full)).join("");
 function weather() {
   const w = data.weather.obs,
@@ -227,20 +227,21 @@ function alerts() {
     ? (data.weather.alert || []).filter((x) => age(x.end) < 0)
     : [];
   const stale =
-    age(data.updated) > 25 ||
+    age(data.updated) > 12 ||
     offline ||
-    data.paused ||
-    age(data.health.local?.success) > 35;
+    data.paused || fallback;
+  const edition=data.health.local;
   $("notice").innerHTML =
     (stale
       ? '<div class="warn">' +
         (data.paused ? "Collection paused." : "Showing cached news.") +
-        " Last index " +
+        " Last collection " +
         date(data.updated) +
         " at " +
         time(data.updated) +
         " ET. Check original sources for changes.</div>"
       : "") +
+    (edition && (!edition.success||age(edition.success)>20) ? '<div class="warn">WTAE links '+(edition.success?'last checked '+date(edition.success)+' at '+time(edition.success)+' ET':'are delayed')+'. <a href="#about">Source status</a></div>':'')+
     (!fresh
       ? '<div class="warn">Alert feed delayed. <a href="' +
         nws +
@@ -262,7 +263,7 @@ function alerts() {
       .filter((a) => a.breaking && age(a.date) < 60 && !stale)
       .map(
         (a) =>
-          '<a class="urgent" href="#story/' +
+          '<a class="urgent" href="/story/' +
           a.id +
           '">' +
           esc(labels.breaking) +
@@ -275,7 +276,7 @@ function alerts() {
 function home() {
   const [a, ...rest] = stories;
   const hero = a
-    ? '<article class="lead"><span class="kicker">Top story</span><span class="tag">' +
+    ? '<article class="lead lead-'+esc(photo(a)[0].split(".")[0])+'"><span class="kicker">Top story</span><span class="tag">' +
       esc(labels[a.category]) +
       "</span><h1>" +
       go(a) +
@@ -292,7 +293,7 @@ function home() {
         a.links[0]?.by ? "By " + a.links[0].by + " · " + source(a) : source(a),
       ) +
       " · " +
-      when(a) +
+      when(a) + (a.updated?" · Updated "+date(a.updated)+" "+time(a.updated):"") +
       actions(a) +
       "</div></article>"
     : "<p>No current headlines. Check back after the next collection.</p>";
@@ -304,14 +305,14 @@ function home() {
     "</strong><small>" +
     esc(data.brief.edition) +
     ' briefing · Read or listen</small></div><div class="wave"></div>' +
-    button("brief", ico("play") + " Listen now") +
+    button("brief", ico("play") + " Briefings") +
     "</section>";
   const h =
     '<div class="grid">' +
     hero +
     '<aside class="rail">' +
     title("latest", "The latest") +
-    lines(rest.slice(0, 4)) +
+    lines(rest.slice(0, 3)) +
     "</aside></div>" +
     brief;
   const cols = [
@@ -330,9 +331,11 @@ function home() {
         : "";
     })
     .join("");
+  const popular=(data.trending||[]).map(byId).filter(a=>a&&live(a));
   const shop = data.shop;
   return (
     h +
+    (popular.length?'<section><h2 class="subhead">Trending today · Story opens</h2>'+lines(popular)+'</section>':'')+
     '<div class="columns">' +
     cols +
     "<section>" +
@@ -369,12 +372,16 @@ function article(a) {
     "</div><h1>" +
     esc(a.title) +
     "</h1>" +
+    '<figure>'+imageFor(a,true)+'<figcaption>File photo · '+esc(photo(a)[1])+' · '+(photo(a)[0]==='trail.jpg'?'<a href="https://commons.wikimedia.org/wiki/File:Entering_Ohiopyle_State_Park_boundary_(50045729842).jpg">daveynin</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, resized and cropped':'Cbaile19, CC0')+'</figcaption></figure>'+
     credit(a) +
     actions(a) +
     (live(a)
       ? ""
       : '<p class="warn">Saved archive. Information may have changed.</p>') +
+    (a.feature?'<span class="tag">'+esc(a.feature)+'</span>':'') +
     (a.summary ? "<p>" + esc(a.summary) + "</p>" : "") +
+    (a.body||[]).map(p=>'<p>'+esc(p)+'</p>').join('') +
+    (a.category==='traffic'?traffic:'')+
     (a.correction
       ? "<p><b>Correction</b> · " + esc(a.correction) + "</p>"
       : "") +
@@ -399,44 +406,6 @@ function article(a) {
     (related.length ? title(a.category, "More coverage") + lines(related) : "")
   );
 }
-function briefing() {
-  const e = data.brief.editions[edition];
-  if (age(data.updated) > 180 || data.paused)
-    return (
-      "<h1>" +
-      esc(labels.brief) +
-      "</h1><p>This edition is too old to read as current news. " +
-      link("latest", "Check the headline timestamps →") +
-      "</p>"
-    );
-  return (
-    "<h1>" +
-    esc(labels.brief) +
-    '</h1><div class="flex"><select aria-label="Briefing edition" id="edition">' +
-    Object.keys(data.brief.editions)
-      .map(
-        (k) =>
-          "<option " +
-          (k === edition ? "selected" : "") +
-          ">" +
-          k +
-          "</option>",
-      )
-      .join("") +
-    "</select>" +
-    ("speechSynthesis" in window
-      ? '<button class="button gold" id="play">▶ Play</button><button class="button" id="stop" disabled>Stop</button>'
-      : "<span>Speech unavailable on this browser.</span>") +
-    '</div><p id="spoken">' +
-    esc(e.text) +
-    '</p><div class="note">Rolling edition · ' +
-    date(data.updated) +
-    " at " +
-    time(data.updated) +
-    " ET · Uses your device’s speech service.</div>" +
-    lines(e.ids.map(byId).filter(Boolean))
-  );
-}
 const empty = {
   reactions:
     "No approved reactions yet. Names and screenshots stay off the front page.",
@@ -458,9 +427,13 @@ const traffic =
 function section(k) {
   if (k.startsWith("story/")) return article(byId(k.slice(6)));
   if (k === "brief") return briefing();
+  if(k==='reactions'){
+    const topics=['Comment of the Day','Jagoff of the Day','Facebook University','Armchair Coaches','Yinz Actually Said That?','Meanwhile, in Pittsburgh'];
+    return '<h1>'+esc(labels.reactions)+'</h1><p>Real reactions, reviewed by the desk. We keep the names out and the context in.</p><select id="featureFilter" aria-label="Feature"><option value="">All features</option>'+topics.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select><div id="reactionList">'+(lines(stories.filter(a=>['reactions','jagoff'].includes(a.category)))||'<p class="message">'+esc(empty.reactions)+'</p>')+'</div>'
+  }
   if (k === "about")
     return (
-      '<h1>About the roundup</h1><p>Local Jagoff gathers public Pittsburgh headlines and links to the people who reported them. Follow the source for the full story and any corrections. Skyline photography shows the city, not the scene of a report.</p><p>Humor and reader reactions need editorial approval. For corrections, contact <a href="mailto:hello@localjagoff.com">Local Jagoff</a>.</p><p>Bookmarks and preferences stay in this browser. News loads from GitHub Pages. Cloudflare serves the site. When alert checks run late, your browser asks weather.gov for Pittsburgh alerts directly. These providers receive standard web requests. We count visits, section and story views, completed share actions, audio starts and shop clicks using static requests. Only the last visit date stays on this device to estimate returning browsers. No unique reader ID, search text or referral URL is sent. Global Privacy Control or Do Not Track turns these counts off.</p><p>To install, choose Add to Home Screen in your browser’s share or menu options.</p><p>City photography by <a href="https://commons.wikimedia.org/wiki/File:Pittsburgh_Skyline_from_Mount_Washington,_2015-09-30,_01_nr.jpg">Cbaile19, CC0</a>.</p><h2>Last successful checks</h2>' +
+      '<h1>About the roundup</h1><p>Local Jagoff gathers public Pittsburgh headlines and links to the people who reported them. Follow the source for the full story and any corrections. File photos show local landmarks for context.</p><p>Humor and reader reactions need editorial approval. For corrections, contact <a href="mailto:hello@localjagoff.com">Local Jagoff</a>.</p><p>Bookmarks and preferences stay in this browser. Cloudflare serves the site and its five-minute news index. GitHub Pages provides backup data. When alert checks run late, your browser asks weather.gov for Pittsburgh alerts directly. These providers receive standard web requests. We count visits, section and story views, completed share actions, audio starts and shop clicks using static requests. Trending uses daily counts of browser-initiated article opens. It excludes known bots and stores no reader identifier. Only the last visit date stays on this device to estimate returning browsers. No unique reader ID, search text or referral URL is sent. Global Privacy Control or Do Not Track turns these counts off.</p><p>To install, choose Add to Home Screen in your browser’s share or menu options.</p><p>Trail photo by <a href="https://commons.wikimedia.org/wiki/File:Entering_Ohiopyle_State_Park_boundary_(50045729842).jpg">daveynin</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, resized and cropped. City photography by <a href="https://commons.wikimedia.org/wiki/File:Pittsburgh_Skyline_from_Mount_Washington,_2015-09-30,_01_nr.jpg">Cbaile19, CC0</a>.</p><h2>Last successful checks</h2>' +
       Object.entries(data.health)
         .map(
           ([i, h]) =>
@@ -470,7 +443,8 @@ function section(k) {
             (h.success
               ? date(h.success) + " " + time(h.success)
               : "Unavailable") +
-            (h.error ? " · Retrying" : "") +
+            (h.error ? " · Retrying · "+esc(h.error) : "") +
+            (h.newest?" · Latest item "+date(h.newest)+(h.items?" · "+h.items+" recent":""):"") +
             "</div>",
         )
         .join("")
@@ -534,7 +508,7 @@ function render() {
     year: "numeric",
   });
   $("asof").textContent =
-    "Updated " +
+    "Index checked " +
     (date(data.updated) === date(now()) ? "" : date(data.updated) + " ") +
     time(data.updated) +
     " ET";
@@ -572,50 +546,9 @@ function render() {
     };
     $("q").focus();
   }
-  if (k === "brief" && $("edition")) {
-    $("edition").onchange = () => {
-      stopSpeech();
-      edition = $("edition").value;
-      render();
-    };
-    if ($("play")) {
-      $("play").onclick = speak;
-      $("stop").onclick = stopSpeech;
-    }
-  }
-}
-function stopSpeech() {
-  if (voice) {
-    voice.onend = voice.onerror = null;
-    speechSynthesis.cancel();
-  }
-  voice = null;
-  playing = false;
-  if ($("play")) {
-    $("play").textContent = "▶ Play";
-    $("stop").disabled = true;
-  }
-}
-function speak() {
-  if (voice) {
-    if (playing) speechSynthesis.pause();
-    else speechSynthesis.resume();
-    playing = !playing;
-    $("play").textContent = playing ? "Pause" : "Resume";
-    return;
-  }
-  voice = new SpeechSynthesisUtterance($("spoken").textContent);
-  voice.lang = "en-US";
-  voice.onstart = () => count("audio", edition.toLowerCase());
-  voice.onend = stopSpeech;
-  voice.onerror = () => {
-    stopSpeech();
-    toast("Speech unavailable. Read the briefing below.");
-  };
-  playing = true;
-  $("play").textContent = "Pause";
-  $("stop").disabled = false;
-  speechSynthesis.speak(voice);
+  if(k==="brief"&&$("edition")) initPlayer();
+ if(k==="home"&&stories[0]){const pic=photo(stories[0])[0];if(/^[a-z]+\.(jpg|webp)$/.test(pic)){const lead=document.querySelector('.lead');lead.classList.add('lead-'+pic.split('.')[0])}}
+  if(k==="reactions")$("featureFilter").onchange=()=>{const v=$("featureFilter").value;const matches=stories.filter(a=>(a.category==='reactions'||a.category==='jagoff')&&(!v||a.feature===v||(a.category==='jagoff'&&v==='Jagoff of the Day')));$("reactionList").innerHTML=lines(matches)||'<p class="message">No approved entries for this feature yet.</p>'};
 }
 function count(event, detail = "") {
   if (
@@ -670,6 +603,10 @@ function menu(show) {
 }
 document.addEventListener("click", async (e) => {
   if (e.target.closest("a")?.hostname === "www.localjagoff.com") count("shop");
+  const nav=e.target.closest('a[href^="#"]');
+  if(nav&&location.pathname.startsWith('/story/')&&nav.hash!=='#content'){
+    e.preventDefault();location.assign('/'+nav.hash);return;
+  }
   const b = e.target.closest("button");
   menu(b?.id === "more" && $("menu").hidden);
   if (!b) return;
@@ -702,7 +639,7 @@ document.addEventListener("click", async (e) => {
   }
   if (b.dataset.share) {
     const a = byId(b.dataset.share),
-      url = location.origin + "/#story/" + a.id;
+      url = location.origin + "/story/" + a.id;
     try {
       if (navigator.share) await navigator.share({ title: a.title, url });
       else {
@@ -719,7 +656,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") menu(false);
 });
 window.addEventListener("hashchange", () => {
-  stopSpeech();
+  endAudio();selectedRecording=null;
   edition = null;
   render();
   countOpen();
@@ -735,12 +672,17 @@ if (get("lj-dark", false)) {
 }
 async function refresh() {
   try {
-    const r = await fetch(api + "news.json", {
-      cache: "no-cache",
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!r.ok) throw Error();
-    const d = await r.json();
+    let d;
+    try{
+     const r=await fetch('/api/news.json',{cache:'no-cache',signal:AbortSignal.timeout(6500)});
+     if(!r.ok)throw Error();
+     d=await r.json();fallback=false;
+     if(age(d.updated)>12)throw Error();
+    }catch{
+     fallback=true;
+     const r=await fetch(api+'news.json?window='+Math.floor(now()/300000),{cache:'no-cache',signal:AbortSignal.timeout(6500)});
+     if(r.ok){const backup=await r.json();if(!d||Date.parse(backup.updated)>Date.parse(d.updated))d=backup}
+    }
     if (!Array.isArray(d.stories) || !d.health) throw Error();
     if (!data || Date.parse(d.updated) >= Date.parse(data.updated)) {
       if (
@@ -751,6 +693,7 @@ async function refresh() {
         d.weather.alert = data.weather.alert || [];
         d.health.alert.success = data.health.alert.success;
       }
+      if (d.brief?.recordings?.length)archive=d.brief.recordings;
       data = d;
       set("lj-index", d);
       for (const a of d.stories) if (saved[a.id]) saved[a.id] = a;
@@ -770,18 +713,19 @@ async function refresh() {
     return;
   }
   if (
-    !voice &&
+    !$("mp3") &&
     (!document.querySelector("main h1") ||
       !["search", "brief"].includes(route()) ||
-      (route() === "brief" && age(data.updated) > 180))
+      (route() === "brief" && !$("mp3")))
   )
     render();
   else alerts();
   updateWarnings();
 }
 let lastOpen = now();
+fetch('/audio/editions.json',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{archive=rows;if(data&&route()==='brief'&&!$('mp3'))render()}).catch(()=>{});
 data = get("lj-index", null);
-if (data) render();
+if (data && !location.pathname.startsWith("/story/")) render();
 visit();
 refresh().then(countOpen);
 function checkUpdate() {
@@ -790,7 +734,7 @@ function checkUpdate() {
     refresh();
   }
 }
-setInterval(checkUpdate, 30000);
+setInterval(()=>{checkUpdate();if(data)alerts()},30000);
 document.addEventListener("visibilitychange", checkUpdate);
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
