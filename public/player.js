@@ -1,6 +1,12 @@
 "use strict";
 let archive = [],
+  requestedEdition = null,
   selectedRecording = null;
+// A cached index can render before today's feed arrives. Only an explicit
+// listener choice should take precedence over the live default.
+function editionFor(brief) {
+  return selectedRecording?.edition || requestedEdition || brief.edition;
+}
 const easternDay = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "America/New_York" }).format(
     new Date(),
@@ -93,7 +99,7 @@ function initPlayer() {
   $("edition").onchange = () => {
     endAudio();
     selectedRecording = null;
-    edition = $("edition").value;
+    requestedEdition = $("edition").value;
     render();
   };
   document.querySelectorAll("[data-rec]").forEach(
@@ -101,7 +107,7 @@ function initPlayer() {
       (b.onclick = () => {
         endAudio();
         selectedRecording = archive[Number(b.dataset.rec)];
-        edition = selectedRecording.edition;
+        requestedEdition = null;
         render();
         $("play")?.focus();
       }),

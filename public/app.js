@@ -586,7 +586,7 @@ function render() {
   const k = route();
   labels = data.sections;
   stories = data.stories.filter(live);
-  edition = edition || data.brief.edition;
+  edition = editionFor(data.brief);
   document.title = labels[k]
     ? labels[k] + " | Local Jagoff News"
     : "Local Jagoff News | Pittsburgh headlines, sports & weather";
@@ -772,6 +772,7 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("hashchange", () => {
   endAudio();
   selectedRecording = null;
+  requestedEdition = null;
   edition = null;
   render();
   countOpen();
