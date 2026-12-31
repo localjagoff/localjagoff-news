@@ -6,3 +6,4 @@ dist/
 *.log
 public/snapshot.json
 *.tmp
+.ruff_cache/
