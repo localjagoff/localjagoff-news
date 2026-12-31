@@ -1,7 +1,39 @@
 {
   "name": "localjagoff-news",
+  "main": "worker.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": "./public", "not_found_handling": "404-page" },
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/api/*",
+      "/story/*",
+      "/sitemap.xml",
+      "/updates.xml"
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "FEED",
+        "class_name": "PittsburghIndex"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "news-v1",
+      "new_sqlite_classes": [
+        "PittsburghIndex"
+      ]
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
 }

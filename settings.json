@@ -5,7 +5,7 @@
       "id": "local",
       "name": "WTAE",
       "url": "https://www.wtae.com/local-news-rss",
-      "minutes": 10,
+      "minutes": 5,
       "kind": "rss",
       "enabled": true
     },
@@ -13,7 +13,7 @@
       "id": "sports",
       "name": "WTAE Sports",
       "url": "https://www.wtae.com/sports-rss",
-      "minutes": 15,
+      "minutes": 10,
       "kind": "rss",
       "enabled": true
     },
@@ -29,7 +29,7 @@
       "id": "city",
       "name": "Pittsburgh Public Safety",
       "url": "https://www.pittsburghpa.gov/Safety/Alerts/Public-Safety-Blotter",
-      "minutes": 20,
+      "minutes": 10,
       "kind": "press",
       "enabled": true
     },
@@ -45,7 +45,7 @@
       "id": "obs",
       "name": "NWS • Allegheny County Airport",
       "url": "https://api.weather.gov/stations/KAGC/observations/latest",
-      "minutes": 15,
+      "minutes": 10,
       "kind": "obs",
       "enabled": true
     },
@@ -53,7 +53,7 @@
       "id": "forecast",
       "name": "NWS Pittsburgh",
       "url": "https://api.weather.gov/gridpoints/PBZ/78,66/forecast",
-      "minutes": 30,
+      "minutes": 15,
       "kind": "forecast",
       "enabled": true
     },
@@ -64,6 +64,22 @@
       "minutes": 5,
       "kind": "alert",
       "enabled": true
+    },
+    {
+      "id": "capital",
+      "name": "Pennsylvania Capital-Star",
+      "url": "https://penncapital-star.com/feed/localFeed/",
+      "kind": "rss",
+      "minutes": 60,
+      "enabled": true
+    },
+    {
+      "id": "pgh",
+      "name": "City of Pittsburgh",
+      "url": "https://www.pittsburghpa.gov/News-articles",
+      "kind": "press",
+      "minutes": 15,
+      "enabled": true
     }
   ],
   "sections": {
@@ -73,7 +89,7 @@
     "traffic": "Traffic N’at",
     "around": "Around the Burgh",
     "odd": "What the Hell, Pittsburgh?",
-    "reactions": "Yinz Said What?",
+    "reactions": "The Comment Section",
     "events": "Things to Do",
     "jagoff": "Jagoff of the Day",
     "brief": "Today in a Nutshell",
@@ -90,16 +106,67 @@
       "summary": "First Night kicks off at 9 p.m. Downtown on Dec. 31. Watch for closures on Stanwix Street and Penn Avenue before the ice sculptures, food trucks and performers take over.",
       "pin": true,
       "category": "events",
-      "until": "2027-01-01T05:00:00Z"
+      "until": "2027-01-01T05:00:00Z",
+      "body": [
+        "Arts Landing will be the center of Pittsburgh’s New Year’s Eve festivities for the first time, according to the Pittsburgh Cultural Trust’s account to WTAE.",
+        "On Stanwix Street, the scheduled closure between Fort Duquesne Boulevard and Liberty Avenue runs from 2 p.m. Thursday to 3 a.m. Friday.",
+        "Penn Avenue is scheduled to close from Ninth Street to Stanwix at 6 p.m. and reopen at 1 a.m. If you are coming Downtown for dinner, those restrictions start well before the entertainment."
+      ]
     },
     "https://www.wtae.com/article/steelers-drew-allar-first-start-mccarthy-play-calling/74805740": {
       "summary": "Pittsburgh plans to start rookie Drew Allar against Tennessee on Sunday. It would be his first NFL start."
     },
     "https://www.wtae.com/article/lawrenceville-pittsburgh-lawrence-hall-closing/74817414": {
-      "summary": "Lawrence Hall has closed permanently after two years in Lawrenceville."
+      "summary": "Lawrence Hall has closed permanently after two years in Lawrenceville. The operators said the timing took holiday staffing and a wedding commitment into account."
     },
     "https://www.wtae.com/article/pennsylvania-turnpike-open-road-tolling-2027/74811120": {
       "summary": "The Pennsylvania Turnpike plans to finish switching to open-road tolling at 12:01 a.m. Jan. 3. Overhead gantries will record trips for E-ZPass or Toll By Plate."
+    },
+    "https://www.wtae.com/article/giant-eagle-downtown-pittsburgh-grocery-store/74821006": {
+      "summary": "Giant Eagle says it is discussing a Downtown grocery store with city officials and the Pittsburgh Downtown Partnership. The company has yet to announce a deal.",
+      "body": [
+        "The talks center on whether a full-time grocery business could work Downtown. Giant Eagle told WTAE that the mayor’s office is part of those discussions.",
+        "For Downtown residents, the practical question is whether a weekly grocery run could become a walk through the neighborhood.",
+        "There is no confirmed opening or location in the company’s statement. Those details are worth watching before anyone changes their shopping plans."
+      ]
+    },
+    "https://www.wtae.com/article/tractor-trailer-crashe-i-70/74819988": {
+      "summary": "A truck went off eastbound I-70 into a creek in Fallowfield Township. Washington County dispatch reported a fuel leak.",
+      "body": [
+        "WTAE’s aerial footage showed tracks leading across an entrance ramp toward the water. Crews were building a temporary barrier in the creek.",
+        "The response affected drivers traveling from the Mon-Fayette Expressway to I-70. Access changed while crews worked.",
+        "The lanes may have changed since this report. Check the 511PA map before taking that interchange."
+      ]
+    },
+    "https://www.wtae.com/article/mckeesport-man-sues-city-2-officers-excessive-force/74820200": {
+      "summary": "A McKeesport resident is suing the city and two officers over a March encounter. His complaint alleges excessive force and says he suffered six broken ribs."
+    },
+    "https://www.wtae.com/article/laurel-mountain-launches-new-season-celebrates-anniversary-of-revival/74819830": {
+      "summary": "Laurel Mountain has opened for skiing and snowboarding in Ligonier Township. Resort management said crews needed enough snow to groom the slopes safely."
+    },
+    "https://www.wtae.com/article/prt-bus-person-trapped-first-responders/74818884": {
+      "summary": "A woman died after a Pittsburgh Regional Transit bus struck her Downtown. Port Authority Police are investigating the incident near Fifth and Liberty avenues."
+    },
+    "https://www.wtae.com/article/incident-indiana-township-hillside/74813226": {
+      "summary": "Police identified the property owner who died on Middle Road in Indiana Township. Responders found him trapped beneath tree roots and debris."
+    },
+    "https://www.wtae.com/article/springdale-homeowners-property-tax-increase-approved/74817547": {
+      "summary": "Springdale council voted to raise property taxes by 10.3% for 2027. The increase comes with a $4.07 million borough budget."
+    },
+    "https://www.wtae.com/article/allegheny-county-building-fire-under-construction/74818284": {
+      "summary": "Firefighters from several departments responded to a building under construction on Cardinal Ridge Court in Franklin Park. The cause was unclear when WTAE reported the fire."
+    },
+    "https://www.wtae.com/article/waymo-driverless-vehicles-allegheny-county/74810001": {
+      "summary": "PennDOT says Waymo meets Pennsylvania’s certification standards for autonomous driving. The agency is also examining the legal process that allowed the approval."
+    },
+    "https://www.wtae.com/article/penn-state-kentucky-music-city-bowl/74820836": {
+      "summary": "Penn State rallied past Kentucky, 27–20, in the Music City Bowl. Quarterback Alex Manske came off the bench and threw the decisive touchdown pass."
+    },
+    "https://www.wtae.com/article/seth-jarvis-scores-twice-as-the-hurricanes-zooms-past-the-penguins-late-in-7-4-victory/74814724": {
+      "summary": "Carolina beat Pittsburgh 7–4 on Tuesday night. Seth Jarvis scored twice for the Hurricanes."
+    },
+    "https://www.wtae.com/article/victoria-pittsburgh-zoo-elephant-dies/74811362": {
+      "summary": "Victoria, the first elephant calf born at the Pittsburgh Zoo, has died at 27. She had moved to the zoo’s conservation center in Somerset to join her sister."
     }
   },
   "posts": []
