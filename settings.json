@@ -91,6 +91,15 @@
       "pin": true,
       "category": "events",
       "until": "2027-01-01T05:00:00Z"
+    },
+    "https://www.wtae.com/article/steelers-drew-allar-first-start-mccarthy-play-calling/74805740": {
+      "summary": "Pittsburgh plans to start rookie Drew Allar against Tennessee on Sunday. It would be his first NFL start."
+    },
+    "https://www.wtae.com/article/lawrenceville-pittsburgh-lawrence-hall-closing/74817414": {
+      "summary": "Lawrence Hall has closed permanently after two years in Lawrenceville."
+    },
+    "https://www.wtae.com/article/pennsylvania-turnpike-open-road-tolling-2027/74811120": {
+      "summary": "The Pennsylvania Turnpike plans to finish switching to open-road tolling at 12:01 a.m. Jan. 3. Overhead gantries will record trips for E-ZPass or Toll By Plate."
     }
   },
   "posts": []
