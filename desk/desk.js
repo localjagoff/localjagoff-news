@@ -45,6 +45,8 @@ const tabs = [
   "Stories",
   "Write",
   "Reactions",
+  "LJ Dot",
+  "Radio",
   "Sources",
   "Sections & shop",
   "Usage",
@@ -79,6 +81,84 @@ function screen(s = section) {
     )
     .join("");
   const n = state.news;
+  const r = state.radio;
+  $("balance").textContent = r.offline
+    ? "ElevenLabs balance unavailable. Written editions only."
+    : (r.warning ? "Low balance · " : "") +
+      r.remaining.toLocaleString() +
+      " ElevenLabs credits left · Automatic recording off · Chris " +
+      (r.retired ? "retired" : "expires Dec 31, 2026");
+  if (s === "Radio") {
+    p.innerHTML =
+      "<h2>Today in a Nutshell · Chris</h2><p>Automatic production is off. Never substitute a voice without Alex’s approval.</p>" +
+      (r.offline
+        ? ""
+        : "<article><strong>" +
+          r.available.toLocaleString() +
+          " credits available for review</strong><p>Reserve " +
+          r.reserve.toLocaleString() +
+          " · News cap " +
+          r.cap.toLocaleString() +
+          " per cycle · Low balance warning below 10,000 · Reset " +
+          when(r.reset * 1000) +
+          " ET</p><p>At 926 characters per recording, 90 editions would require up to 83,340 credits at one credit per character. Playback uses zero credits.</p></article>") +
+      command("balance", "Refresh balance") +
+      "<h2>Check a script</h2><p>Checks the archive and budget. This sends no text to ElevenLabs and consumes no credits.</p>" +
+      text(
+        "day",
+        "Pittsburgh date · YYYY-MM-DD",
+        new Intl.DateTimeFormat("sv-SE", {
+          timeZone: "America/New_York",
+        }).format(new Date()),
+      ) +
+      '<label>Edition<select id="slot"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>' +
+      text("script", "Spoken copy", "", true) +
+      check("significant", "Significant update") +
+      check("correct", "Verified factual correction") +
+      command("quote", "Check script") +
+      '<p role="status" id="estimate"></p><h2>Recordings</h2>' +
+      (n.brief.recordings || [])
+        .map(
+          (a) =>
+            "<article>" +
+            html(a.date + " · " + a.edition + " · " + a.voice) +
+            "<p>" +
+            html(a.transcript) +
+            '</p><a href="https://news.localjagoff.com' +
+            html(a.src) +
+            '" target="_blank" rel="noreferrer">Open MP3 ↗</a></article>',
+        )
+        .join("");
+    return;
+  }
+  if (s === "LJ Dot") {
+    p.innerHTML =
+      '<h2>Private research inbox</h2><p>Import one JSON file received from Dot through a trusted channel. Treat every item as unverified. Open the original report separately and check the time and context before staging your own copy.</p><label>Submission<input type="file" accept=".json" id="dotfile"></label>' +
+      command("import", "Import for private review") +
+      state.inbox
+        .map(
+          (a, i) =>
+            "<article><strong>" +
+            html(a.type) +
+            " · " +
+            html(a.source) +
+            " · " +
+            html(a.date) +
+            "</strong><pre>" +
+            html(
+              [a.story, a.post, a.text, a.commentary]
+                .filter(Boolean)
+                .join("\n\n"),
+            ) +
+            "</pre>" +
+            (a.type === "reaction"
+              ? command("draftReaction", "Review reaction", i)
+              : "") +
+            "</article>",
+        )
+        .join("");
+    return;
+  }
   if (s === "Stories") {
     p.innerHTML =
       "<h2>Current index · " +
@@ -91,10 +171,16 @@ function screen(s = section) {
             html(a.links.map((l) => l.name).join(" + ") || "Local Jagoff") +
             " · " +
             when(a.date) +
-            " ET</small><h3>" +
+            (a.day ? " · date only" : " ET") +
+            (Number.isFinite(a.discoveryMinutes)
+              ? " · Discovered " + a.discoveryMinutes + " min after publication"
+              : "") +
+            "</small><h3>" +
             html(a.title) +
             "</h3>" +
-            command("edit", "Edit / hide", i) +
+            (a.category === "reactions"
+              ? command("tab", "Review reactions", "Reactions")
+              : command("edit", "Edit / hide", i)) +
             a.links
               .map(
                 (l) =>
@@ -175,6 +261,12 @@ function screen(s = section) {
             (h?.errors || 0) +
             " failures " +
             html(h?.error) +
+            (h?.via
+              ? " · " + html(h.via) + " · Direct " + html(h.direct)
+              : "") +
+            (h?.newest
+              ? " · Latest publication " + when(h.newest) + " ET"
+              : "") +
             "</small>" +
             check("on" + i, "Enabled", r.enabled) +
             text("m" + i, "Minimum minutes between checks", r.minutes) +
@@ -221,7 +313,11 @@ function screen(s = section) {
       Object.values(n.health)
         .reduce((v, h) => v + (h.bytes || 0), 0)
         .toLocaleString() +
-      " source bytes across last payloads<br>Static site · no news D1, KV or Cloudflare cron jobs</article><h3>Last five runs</h3>" +
+      " source bytes across last payloads<br>Cloudflare · 5 minute schedule · " +
+      Number(n.scheduledRuns || 0) +
+      " scheduled updates · Last trigger " +
+      html(n.lastTrigger || "GitHub backup") +
+      "</article><h3>GitHub backup runs</h3>" +
       state.runs
         .map(
           (r) =>
@@ -256,7 +352,13 @@ function editor(i) {
     (key ? "Edit story" : "Original reporting") +
     "</h2>" +
     text("title", "Headline", a.title) +
-    text("summary", "Original summary or body", a.summary, true) +
+    text("summary", "Two or three sentences for the card", a.summary, true) +
+    text(
+      "body",
+      "Verified details, with a blank line between paragraphs",
+      (a.body || []).join("\n\n"),
+      true,
+    ) +
     '<label>Section<select id="category">' +
     Object.entries(c.sections)
       .filter(
@@ -301,8 +403,8 @@ function editor(i) {
     check("safe", "I verified accuracy and approved any humor.") +
     command("stage", "Stage story", i ?? "");
 }
-function reaction(i) {
-  const r = queue[i] || {};
+function reaction(i, fromDot) {
+  const r = fromDot || queue[i] || {};
   p.innerHTML =
     "<h2>Private submission</h2>" +
     text(
@@ -320,6 +422,18 @@ function reaction(i) {
       ? '<img alt="Private screenshot" src="' + html(r.shot) + '">'
       : "") +
     "<h2>Publication copy</h2>" +
+    '<label>Feature<select id="feature">' +
+    state.features
+      .map(
+        (v) =>
+          "<option " +
+          (r.feature === v ? "selected" : "") +
+          ">" +
+          html(v) +
+          "</option>",
+      )
+      .join("") +
+    "</select></label>" +
     text(
       "public",
       "Anonymous reaction, paraphrased and cleared for publication",
@@ -347,6 +461,44 @@ function stage(s = "Stories") {
   screen(s);
 }
 async function act(k, i) {
+  if (k === "balance") {
+    state.radio = await api("/budget");
+    screen("Radio");
+  }
+  if (k === "quote") {
+    const q = await api("/quote", {
+      date: val("day"),
+      edition: val("slot"),
+      transcript: val("script"),
+      significant: checked("significant"),
+      correction: checked("correct"),
+    });
+    state.radio = q.radio;
+    const help = {
+      reuse: "Reuse the archived MP3.",
+      review: "Review whether this edition has materially changed.",
+      text: "Written edition only. The voice or budget is unavailable.",
+      "manual review":
+        "Within the current planning limit. Producer review required.",
+    };
+    $("estimate").textContent =
+      help[q.result] +
+      " Estimated " +
+      q.estimate +
+      " credits for a fresh recording · " +
+      q.radio.available +
+      " available under safeguards.";
+  }
+  if (k === "import") {
+    const f = $("dotfile").files[0];
+    if (!f || f.size > 50000) throw Error("Choose a JSON file up to 50 KB.");
+    state.inbox = (await api("/dot", JSON.parse(await f.text()))).inbox;
+    screen("LJ Dot");
+  }
+  if (k === "draftReaction") {
+    const d = state.inbox[i];
+    reaction("", { ...d, reaction: d.text, joke: d.commentary });
+  }
   if (k === "tab") screen(i);
   if (k === "edit") editor(i);
   if (k === "undo") {
@@ -363,6 +515,10 @@ async function act(k, i) {
     const info = {
       title: val("title"),
       summary: val("summary"),
+      body: val("body")
+        .split(/\n\s*\n/)
+        .map((x) => x.trim())
+        .filter(Boolean),
       category: val("category"),
       commentary: val("commentary"),
       pin: checked("pin"),
@@ -402,6 +558,7 @@ async function act(k, i) {
       "joke",
       "public",
       "caption",
+      "feature",
     ])
       r[key] = val(key);
     if (k === "Approved" && (!checked("review") || !r.public))
@@ -424,6 +581,7 @@ async function act(k, i) {
         id: r.id,
         date,
         category: "reactions",
+        feature: r.feature,
         title: r.public.length > 95 ? r.public.slice(0, 92) + "…" : r.public,
         summary: r.public.length > 95 ? r.public : "",
         commentary: r.caption,

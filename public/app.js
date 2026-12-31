@@ -62,12 +62,18 @@ let data,
   labels = {},
   timer,
   saved = get("lj-saved", {}),
-  fallback=false,
+  fallback = false,
   edition,
-
   offline = false;
 const route = () =>
-    location.hash === "#content" ? (location.pathname.startsWith("/story/") ? location.pathname.slice(1) : "home") : location.hash.slice(1) || (location.pathname.startsWith("/story/") ? location.pathname.slice(1) : "home"),
+    location.hash === "#content"
+      ? location.pathname.startsWith("/story/")
+        ? location.pathname.slice(1)
+        : "home"
+      : location.hash.slice(1) ||
+        (location.pathname.startsWith("/story/")
+          ? location.pathname.slice(1)
+          : "home"),
   live = (a) => Date.parse(a.expires) > now(),
   byId = (id) => stories.find((a) => a.id === id) || saved[id];
 const link = (k, t) =>
@@ -108,7 +114,8 @@ const credit = (a) =>
   '<div class="credit">' +
   esc(a.links[0]?.by ? "By " + a.links[0].by + " · " + source(a) : source(a)) +
   " · " +
-  when(a) + (a.updated ? " · Updated "+date(a.updated)+" "+time(a.updated):"") +
+  when(a) +
+  (a.updated ? " · Updated " + date(a.updated) + " " + time(a.updated) : "") +
   "</div>";
 function actions(a, share = true) {
   return (
@@ -132,13 +139,50 @@ function actions(a, share = true) {
   );
 }
 
-const photo=a=>a.photo||(/Allegheny Passage/i.test(a.title)&&["trail.jpg","Great Allegheny Passage at Ohiopyle State Park"])||(/steelers?|McCarthy|Allar/i.test(a.title)?['sports.jpg','Acrisure Stadium']:(a.category==='traffic'?['road.jpg','Rachel Carson Bridge']:a.category==='sports'?['bridge.webp','Roberto Clemente Bridge']:a.category==='around'?['street.jpg','Penn Avenue']:['city.webp','Pittsburgh skyline']));
-const imageFor=(a,large=false)=>{
- const [file,caption]=photo(a);
- const path=/^[a-z]+\.(webp|jpg)$/.test(file)?file:'city.webp';
- return '<img src="/'+path+'" class="'+(large?'feature':'thumb')+'" alt="File photo · '+esc(caption)+'" '+(large?'':'loading="lazy"')+' decoding="async">'
+const photo = (a) =>
+  a.photo ||
+  (/Allegheny Passage/i.test(a.title) && [
+    "trail.jpg",
+    "Great Allegheny Passage at Ohiopyle State Park",
+  ]) ||
+  (/steelers?|McCarthy|Allar/i.test(a.title)
+    ? ["sports.jpg", "Acrisure Stadium"]
+    : a.category === "traffic"
+      ? ["road.jpg", "Rachel Carson Bridge"]
+      : a.category === "sports"
+        ? ["bridge.webp", "Roberto Clemente Bridge"]
+        : a.category === "around"
+          ? ["street.jpg", "Penn Avenue"]
+          : ["city.webp", "Pittsburgh skyline"]);
+const imageFor = (a, large = false) => {
+  const [file, caption] = photo(a);
+  const path = /^[a-z]+\.(webp|jpg)$/.test(file) ? file : "city.webp";
+  return (
+    '<img src="/' +
+    path +
+    '" class="' +
+    (large ? "feature" : "thumb") +
+    '" alt="File photo · ' +
+    esc(caption) +
+    '" ' +
+    (large ? "" : 'loading="lazy"') +
+    ' decoding="async">'
+  );
 };
-const line=(a)=>'<article class="line"><div class="copy">'+credit(a)+'<h3>'+go(a)+'</h3>'+(a.summary?'<p class="deckline">'+esc(a.summary)+'</p>':'')+'</div><a class="thumbLink" tabindex="-1" aria-hidden="true" href="/story/'+a.id+'">'+imageFor(a)+'</a>'+actions(a,true)+'</article>';
+const line = (a) =>
+  '<article class="line"><div class="copy">' +
+  credit(a) +
+  "<h3>" +
+  go(a) +
+  "</h3>" +
+  (a.summary ? '<p class="deckline">' + esc(a.summary) + "</p>" : "") +
+  '</div><a class="thumbLink" tabindex="-1" aria-hidden="true" href="/story/' +
+  a.id +
+  '">' +
+  imageFor(a) +
+  "</a>" +
+  actions(a, true) +
+  "</article>";
 const lines = (arr, full = false) => arr.map((a) => line(a, full)).join("");
 function weather() {
   const w = data.weather.obs,
@@ -226,11 +270,8 @@ function alerts() {
   const active = fresh
     ? (data.weather.alert || []).filter((x) => age(x.end) < 0)
     : [];
-  const stale =
-    age(data.updated) > 12 ||
-    offline ||
-    data.paused || fallback;
-  const edition=data.health.local;
+  const stale = age(data.updated) > 12 || offline || data.paused || fallback;
+  const edition = data.health.local;
   $("notice").innerHTML =
     (stale
       ? '<div class="warn">' +
@@ -241,7 +282,17 @@ function alerts() {
         time(data.updated) +
         " ET. Check original sources for changes.</div>"
       : "") +
-    (edition && (!edition.success||age(edition.success)>20) ? '<div class="warn">WTAE links '+(edition.success?'last checked '+date(edition.success)+' at '+time(edition.success)+' ET':'are delayed')+'. <a href="#about">Source status</a></div>':'')+
+    (edition && (!edition.success || age(edition.success) > 20)
+      ? '<div class="warn">WTAE links ' +
+        (edition.success
+          ? "last checked " +
+            date(edition.success) +
+            " at " +
+            time(edition.success) +
+            " ET"
+          : "are delayed") +
+        '. <a href="#about">Source status</a></div>'
+      : "") +
     (!fresh
       ? '<div class="warn">Alert feed delayed. <a href="' +
         nws +
@@ -276,7 +327,9 @@ function alerts() {
 function home() {
   const [a, ...rest] = stories;
   const hero = a
-    ? '<article class="lead lead-'+esc(photo(a)[0].split(".")[0])+'"><span class="kicker">Top story</span><span class="tag">' +
+    ? '<article class="lead lead-' +
+      esc(photo(a)[0].split(".")[0]) +
+      '"><span class="kicker">Top story</span><span class="tag">' +
       esc(labels[a.category]) +
       "</span><h1>" +
       go(a) +
@@ -293,7 +346,10 @@ function home() {
         a.links[0]?.by ? "By " + a.links[0].by + " · " + source(a) : source(a),
       ) +
       " · " +
-      when(a) + (a.updated?" · Updated "+date(a.updated)+" "+time(a.updated):"") +
+      when(a) +
+      (a.updated
+        ? " · Updated " + date(a.updated) + " " + time(a.updated)
+        : "") +
       actions(a) +
       "</div></article>"
     : "<p>No current headlines. Check back after the next collection.</p>";
@@ -331,11 +387,15 @@ function home() {
         : "";
     })
     .join("");
-  const popular=(data.trending||[]).map(byId).filter(a=>a&&live(a));
+  const popular = (data.trending || []).map(byId).filter((a) => a && live(a));
   const shop = data.shop;
   return (
     h +
-    (popular.length?'<section><h2 class="subhead">Trending today · Story opens</h2>'+lines(popular)+'</section>':'')+
+    (popular.length
+      ? '<section><h2 class="subhead">Trending today · Story opens</h2>' +
+        lines(popular) +
+        "</section>"
+      : "") +
     '<div class="columns">' +
     cols +
     "<section>" +
@@ -372,16 +432,24 @@ function article(a) {
     "</div><h1>" +
     esc(a.title) +
     "</h1>" +
-    '<figure>'+imageFor(a,true)+'<figcaption>File photo · '+esc(photo(a)[1])+' · '+(photo(a)[0]==='trail.jpg'?'<a href="https://commons.wikimedia.org/wiki/File:Entering_Ohiopyle_State_Park_boundary_(50045729842).jpg">daveynin</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, resized and cropped':'Cbaile19, CC0')+'</figcaption></figure>'+
+    "<figure>" +
+    imageFor(a, true) +
+    "<figcaption>File photo · " +
+    esc(photo(a)[1]) +
+    " · " +
+    (photo(a)[0] === "trail.jpg"
+      ? '<a href="https://commons.wikimedia.org/wiki/File:Entering_Ohiopyle_State_Park_boundary_(50045729842).jpg">daveynin</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, resized and cropped'
+      : "Cbaile19, CC0") +
+    "</figcaption></figure>" +
     credit(a) +
     actions(a) +
     (live(a)
       ? ""
       : '<p class="warn">Saved archive. Information may have changed.</p>') +
-    (a.feature?'<span class="tag">'+esc(a.feature)+'</span>':'') +
+    (a.feature ? '<span class="tag">' + esc(a.feature) + "</span>" : "") +
     (a.summary ? "<p>" + esc(a.summary) + "</p>" : "") +
-    (a.body||[]).map(p=>'<p>'+esc(p)+'</p>').join('') +
-    (a.category==='traffic'?traffic:'')+
+    (a.body || []).map((p) => "<p>" + esc(p) + "</p>").join("") +
+    (a.category === "traffic" ? traffic : "") +
     (a.correction
       ? "<p><b>Correction</b> · " + esc(a.correction) + "</p>"
       : "") +
@@ -427,9 +495,26 @@ const traffic =
 function section(k) {
   if (k.startsWith("story/")) return article(byId(k.slice(6)));
   if (k === "brief") return briefing();
-  if(k==='reactions'){
-    const topics=['Comment of the Day','Jagoff of the Day','Facebook University','Armchair Coaches','Yinz Actually Said That?','Meanwhile, in Pittsburgh'];
-    return '<h1>'+esc(labels.reactions)+'</h1><p>Real reactions, reviewed by the desk. We keep the names out and the context in.</p><select id="featureFilter" aria-label="Feature"><option value="">All features</option>'+topics.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select><div id="reactionList">'+(lines(stories.filter(a=>['reactions','jagoff'].includes(a.category)))||'<p class="message">'+esc(empty.reactions)+'</p>')+'</div>'
+  if (k === "reactions") {
+    const topics = [
+      "Comment of the Day",
+      "Jagoff of the Day",
+      "Facebook University",
+      "Armchair Coaches",
+      "Yinz Actually Said That?",
+      "Meanwhile, in Pittsburgh",
+    ];
+    return (
+      "<h1>" +
+      esc(labels.reactions) +
+      '</h1><p>Real reactions, reviewed by the desk. We keep the names out and the context in.</p><select id="featureFilter" aria-label="Feature"><option value="">All features</option>' +
+      topics.map((t) => "<option>" + esc(t) + "</option>").join("") +
+      '</select><div id="reactionList">' +
+      (lines(
+        stories.filter((a) => ["reactions", "jagoff"].includes(a.category)),
+      ) || '<p class="message">' + esc(empty.reactions) + "</p>") +
+      "</div>"
+    );
   }
   if (k === "about")
     return (
@@ -443,8 +528,12 @@ function section(k) {
             (h.success
               ? date(h.success) + " " + time(h.success)
               : "Unavailable") +
-            (h.error ? " · Retrying · "+esc(h.error) : "") +
-            (h.newest?" · Latest item "+date(h.newest)+(h.items?" · "+h.items+" recent":""):"") +
+            (h.error ? " · Retrying · " + esc(h.error) : "") +
+            (h.newest
+              ? " · Latest item " +
+                date(h.newest) +
+                (h.items ? " · " + h.items + " recent" : "")
+              : "") +
             "</div>",
         )
         .join("")
@@ -546,9 +635,28 @@ function render() {
     };
     $("q").focus();
   }
-  if(k==="brief"&&$("edition")) initPlayer();
- if(k==="home"&&stories[0]){const pic=photo(stories[0])[0];if(/^[a-z]+\.(jpg|webp)$/.test(pic)){const lead=document.querySelector('.lead');lead.classList.add('lead-'+pic.split('.')[0])}}
-  if(k==="reactions")$("featureFilter").onchange=()=>{const v=$("featureFilter").value;const matches=stories.filter(a=>(a.category==='reactions'||a.category==='jagoff')&&(!v||a.feature===v||(a.category==='jagoff'&&v==='Jagoff of the Day')));$("reactionList").innerHTML=lines(matches)||'<p class="message">No approved entries for this feature yet.</p>'};
+  if (k === "brief" && $("edition")) initPlayer();
+  if (k === "home" && stories[0]) {
+    const pic = photo(stories[0])[0];
+    if (/^[a-z]+\.(jpg|webp)$/.test(pic)) {
+      const lead = document.querySelector(".lead");
+      lead.classList.add("lead-" + pic.split(".")[0]);
+    }
+  }
+  if (k === "reactions")
+    $("featureFilter").onchange = () => {
+      const v = $("featureFilter").value;
+      const matches = stories.filter(
+        (a) =>
+          (a.category === "reactions" || a.category === "jagoff") &&
+          (!v ||
+            a.feature === v ||
+            (a.category === "jagoff" && v === "Jagoff of the Day")),
+      );
+      $("reactionList").innerHTML =
+        lines(matches) ||
+        '<p class="message">No approved entries for this feature yet.</p>';
+    };
 }
 function count(event, detail = "") {
   if (
@@ -603,9 +711,15 @@ function menu(show) {
 }
 document.addEventListener("click", async (e) => {
   if (e.target.closest("a")?.hostname === "www.localjagoff.com") count("shop");
-  const nav=e.target.closest('a[href^="#"]');
-  if(nav&&location.pathname.startsWith('/story/')&&nav.hash!=='#content'){
-    e.preventDefault();location.assign('/'+nav.hash);return;
+  const nav = e.target.closest('a[href^="#"]');
+  if (
+    nav &&
+    location.pathname.startsWith("/story/") &&
+    nav.hash !== "#content"
+  ) {
+    e.preventDefault();
+    location.assign("/" + nav.hash);
+    return;
   }
   const b = e.target.closest("button");
   menu(b?.id === "more" && $("menu").hidden);
@@ -656,7 +770,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") menu(false);
 });
 window.addEventListener("hashchange", () => {
-  endAudio();selectedRecording=null;
+  endAudio();
+  selectedRecording = null;
   edition = null;
   render();
   countOpen();
@@ -673,15 +788,26 @@ if (get("lj-dark", false)) {
 async function refresh() {
   try {
     let d;
-    try{
-     const r=await fetch('/api/news.json',{cache:'no-cache',signal:AbortSignal.timeout(6500)});
-     if(!r.ok)throw Error();
-     d=await r.json();fallback=false;
-     if(age(d.updated)>12)throw Error();
-    }catch{
-     fallback=true;
-     const r=await fetch(api+'news.json?window='+Math.floor(now()/300000),{cache:'no-cache',signal:AbortSignal.timeout(6500)});
-     if(r.ok){const backup=await r.json();if(!d||Date.parse(backup.updated)>Date.parse(d.updated))d=backup}
+    try {
+      const r = await fetch("/api/news.json", {
+        cache: "no-cache",
+        signal: AbortSignal.timeout(6500),
+      });
+      if (!r.ok) throw Error();
+      d = await r.json();
+      fallback = false;
+      if (age(d.updated) > 12) throw Error();
+    } catch {
+      fallback = true;
+      const r = await fetch(
+        api + "news.json?window=" + Math.floor(now() / 300000),
+        { cache: "no-cache", signal: AbortSignal.timeout(6500) },
+      );
+      if (r.ok) {
+        const backup = await r.json();
+        if (!d || Date.parse(backup.updated) > Date.parse(d.updated))
+          d = backup;
+      }
     }
     if (!Array.isArray(d.stories) || !d.health) throw Error();
     if (!data || Date.parse(d.updated) >= Date.parse(data.updated)) {
@@ -693,7 +819,7 @@ async function refresh() {
         d.weather.alert = data.weather.alert || [];
         d.health.alert.success = data.health.alert.success;
       }
-      if (d.brief?.recordings?.length)archive=d.brief.recordings;
+      if (d.brief?.recordings?.length) archive = d.brief.recordings;
       data = d;
       set("lj-index", d);
       for (const a of d.stories) if (saved[a.id]) saved[a.id] = a;
@@ -723,7 +849,13 @@ async function refresh() {
   updateWarnings();
 }
 let lastOpen = now();
-fetch('/audio/editions.json',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{archive=rows;if(data&&route()==='brief'&&!$('mp3'))render()}).catch(()=>{});
+fetch("/audio/editions.json", { cache: "no-cache" })
+  .then((r) => r.json())
+  .then((rows) => {
+    archive = rows;
+    if (data && route() === "brief" && !$("mp3")) render();
+  })
+  .catch(() => {});
 data = get("lj-index", null);
 if (data && !location.pathname.startsWith("/story/")) render();
 visit();
@@ -734,7 +866,10 @@ function checkUpdate() {
     refresh();
   }
 }
-setInterval(()=>{checkUpdate();if(data)alerts()},30000);
+setInterval(() => {
+  checkUpdate();
+  if (data) alerts();
+}, 30000);
 document.addEventListener("visibilitychange", checkUpdate);
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});

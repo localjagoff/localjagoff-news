@@ -115,9 +115,13 @@ def article(s, t, u, d, by="", day=False):
     t = clean(t)
     if len(t) < 9 or d > NOW + 60 or NOW - d > 7 * 86400:
         return
-    if s["id"]=="pgh" and re.search("mayor.{0,40}schedule|Public-Safety-Blotter",t+u,re.I):
+    if s["id"] == "pgh" and re.search(
+        "mayor.{0,40}schedule|Public-Safety-Blotter", t + u, re.I
+    ):
         return
-    if s["id"]=="capital" and (not by or re.search("staff favorites|most read|commentary|opinion",t,re.I)):
+    if s["id"] == "capital" and (
+        not by or re.search("staff favorites|most read|commentary|opinion", t, re.I)
+    ):
         return
     if s["id"] == "sports" and not re.search(
         r"Pitt\b|Pittsburgh|Steelers?|McCarthy|Allar|Penguins?|Pirates?|Penn State|WPIAL|Roethlisberger|Big Ben|Pitt Panthers|Steel City|Mason Rudolph|Crosby",
@@ -316,7 +320,10 @@ def index(rows, c):
     stories = []
     for a in sorted(rows, key=lambda x: x["date"], reverse=True):
         edit = c["edits"].get(
-            a["id"], c["edits"].get(a["links"][0]["url"], {}) if a["links"] else {}
+            a["id"],
+            c["edits"].get(a["links"][0]["url"], {})
+            if a["links"] and a["links"][0].get("source")
+            else {},
         )
         if edit.get("hidden") or (a.get("until") and stamp(a["until"]) <= NOW):
             continue

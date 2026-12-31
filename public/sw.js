@@ -1,7 +1,10 @@
 const version = "lj-news-5",
   files = [
     "/",
-    "/app.js","/player.js","/phase.css","/audio/editions.json",
+    "/app.js",
+    "/player.js",
+    "/phase.css",
+    "/audio/editions.json",
     "/site.css",
     "/city.webp",
     "/wave.svg",

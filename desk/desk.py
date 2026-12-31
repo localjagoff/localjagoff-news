@@ -5,12 +5,21 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib import request, parse, error
 from socket import getaddrinfo
-import ipaddress
+import ipaddress, runpy
 
 ROOT = Path(__file__).resolve().parent
 PRIVATE = Path(os.environ.get("LOCALAPPDATA", ROOT)) / "LocalJagoff" / "NewsDesk"
 API = "https://api.github.com/repos/localjagoff/localjagoff-news"
-NEWS = "https://localjagoff.github.io/localjagoff-news/news.json"
+NEWS = "https://news.localjagoff.com/api/news.json"
+RADIO = runpy.run_path(str(ROOT / "radio.py"))
+FEATURES = [
+    "Comment of the Day",
+    "Jagoff of the Day",
+    "Facebook University",
+    "Armchair Coaches",
+    "Yinz Actually Said That?",
+    "Meanwhile, in Pittsburgh",
+]
 TOKEN = secrets.token_urlsafe(36)
 START = time.monotonic()
 
@@ -123,14 +132,26 @@ def validate(c):
             }
         )
         if "body" in v:
-            require(isinstance(v["body"], list) and len(v["body"]) <= 12 and all(isinstance(x, str) and len(x)<4000 for x in v["body"]))
+            require(
+                isinstance(v["body"], list)
+                and len(v["body"]) <= 12
+                and all(isinstance(x, str) and len(x) < 4000 for x in v["body"])
+            )
         if v.get("until"):
             datetime.datetime.fromisoformat(v["until"])
     for p in c["posts"]:
+        if "body" in p:
+            require(
+                isinstance(p["body"], list)
+                and len(p["body"]) <= 12
+                and all(isinstance(x, str) and len(x) < 4000 for x in p["body"])
+            )
         require(
             set(p)
             <= {
                 "id",
+                "feature",
+                "body",
                 "date",
                 "title",
                 "summary",
@@ -155,6 +176,28 @@ def validate(c):
                 not re.search(r"(^|\.)(facebook\.com|fb\.com|fb\.watch)$", host, re.I)
             )
         if p["category"] == "reactions":
+            require(p.get("feature") in FEATURES and not p.get("body"))
+            evidence = next((a for a in queue() if a["id"] == p["id"]), None)
+            require(
+                evidence
+                and evidence["status"] == "Approved"
+                and evidence.get("feature") == p["feature"]
+                and (p["summary"] or p["title"]) == evidence["public"]
+                and evidence.get("caption", "") == p.get("commentary", "")
+            )
+            require(
+                p["id"] not in c["edits"]
+                and p["title"]
+                == (
+                    evidence["public"][:92] + "…"
+                    if len(evidence["public"]) > 95
+                    else evidence["public"]
+                )
+            )
+            require(
+                [l["url"] for l in p["links"]]
+                == ([evidence["story"]] if evidence.get("story") else [])
+            )
             require(
                 not re.search(
                     r"@|https?://|\b\d{3}[- .]\d{3}[- .]\d{4}\b",
@@ -186,6 +229,7 @@ def save(d):
             "shot",
             "public",
             "caption",
+            "feature",
         }
     )
     require(
@@ -193,6 +237,23 @@ def save(d):
         and d["status"] in ("Pending", "Approved", "Rejected")
     )
     require(d.get("post") or d.get("reaction") or d.get("shot"))
+    if d["status"] == "Approved":
+        require(
+            d.get("feature") in FEATURES
+            and d.get("public", "").strip()
+            and d.get("date")
+            and d.get("source")
+        )
+        require(
+            (
+                d.get("shot")
+                or (
+                    d.get("post")
+                    and re.search(r"(^|\.)facebook\.com$", safe(d["post"]))
+                )
+            )
+            and (d.get("reaction") or d.get("shot"))
+        )
     if d.get("shot"):
         require(
             re.fullmatch(
@@ -205,6 +266,53 @@ def save(d):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(d), encoding="utf8")
     tmp.replace(path)
+
+
+def inbox():
+    return [
+        json.loads(p.read_text("utf8"))
+        for p in sorted(
+            (PRIVATE / "dot").glob("*.json"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )[:100]
+    ]
+
+
+def receive(d):
+    require(
+        isinstance(d, dict)
+        and set(d) <= {"type", "text", "source", "date", "story", "post", "commentary"}
+    )
+    require(
+        d["type"]
+        in (
+            "breaking",
+            "research",
+            "summary",
+            "reaction",
+            "commentary",
+            "update",
+            "script",
+        )
+    )
+    require(
+        all(isinstance(x, str) and 0 < len(x.strip()) <= 12000 for x in d.values())
+        and d["text"].strip()
+        and d["source"].strip()
+    )
+    require(datetime.datetime.fromisoformat(d["date"]).tzinfo is not None)
+    for key in ("story", "post"):
+        if key in d:
+            safe(d[key])
+    if d["type"] == "reaction":
+        require(re.search(r"(^|\.)facebook\.com$", safe(d["post"])))
+    elif d["type"] in ("breaking", "research", "summary", "update"):
+        require(d.get("story"))
+    folder = PRIVATE / "dot"
+    folder.mkdir(parents=True, exist_ok=True)
+    file = folder / (secrets.token_hex(12) + ".json")
+    file.write_text(json.dumps(d), encoding="utf8")
 
 
 def metrics():
@@ -251,7 +359,10 @@ def action(path, obj):
     h = auth()
     if path == "/state":
         cfg = fetch(API + "/contents/settings.json", h)
-        news = fetch(NEWS)
+        try:
+            news = fetch(NEWS)
+        except Exception:
+            news = fetch("https://localjagoff.github.io/localjagoff-news/news.json")
         runs = fetch(API + "/actions/runs?per_page=5", h)["workflow_runs"]
         try:
             agg = metrics()
@@ -259,6 +370,9 @@ def action(path, obj):
             agg = {}
         return dict(
             metrics=agg,
+            radio=RADIO["dashboard"](),
+            features=FEATURES,
+            inbox=inbox(),
             settings=json.loads(base64.b64decode(cfg["content"])),
             sha=cfg["sha"],
             news=news,
@@ -271,6 +385,34 @@ def action(path, obj):
                 )
                 for r in runs
             ],
+        )
+    if path == "/dot":
+        receive(obj)
+        return dict(inbox=inbox())
+    if path == "/budget":
+        return RADIO["dashboard"]()
+    if path == "/quote":
+        script = obj["transcript"].strip()
+        require(
+            0 < len(script) <= 5000
+            and obj["edition"] in ("Morning", "Afternoon", "Evening")
+        )
+        datetime.date.fromisoformat(obj["date"])
+        versions = fetch("https://news.localjagoff.com/audio/editions.json")
+        limits = RADIO["dashboard"]()
+        draft = dict(
+            date=obj["date"],
+            edition=obj["edition"],
+            voiceId=RADIO["VOICE"],
+            transcript=script,
+            approved=True,
+            significantUpdate=obj.get("significant") is True,
+            verifiedCorrection=obj.get("correction") is True,
+        )
+        return dict(
+            radio=limits,
+            estimate=len(script),
+            result=RADIO["plan"](draft, versions, limits),
         )
     if path == "/queue":
         save(obj)
