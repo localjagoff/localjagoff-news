@@ -116,15 +116,16 @@
       "summary": "Pittsburgh crews responded to a fire aboard a Gateway Clipper boat Tuesday afternoon. No passengers were aboard when life jackets caught fire during welding work."
     },
     "https://www.wtae.com/article/highmark-first-night-celebration-new-year/74819228": {
-      "title": "First Night moves to Arts Landing for Pittsburgh’s New Year’s Eve celebration",
-      "summary": "First Night kicks off at 9 p.m. Downtown on Dec. 31. Watch for closures on Stanwix Street and Penn Avenue before the ice sculptures, food trucks and performers take over.",
+      "title": "Downtown street closures start at 2 p.m. ahead of First Night at Arts Landing",
+      "summary": "Arts Landing hosts the outdoor party from 9 p.m. to midnight on New Year’s Eve. Drivers will lose part of Stanwix Street at 2 p.m. and a stretch of Penn Avenue at 6 p.m.",
       "pin": true,
       "category": "events",
       "until": "2027-01-01T05:00:00Z",
       "body": [
-        "Arts Landing will be the center of Pittsburgh’s New Year’s Eve festivities for the first time, according to the Pittsburgh Cultural Trust’s account to WTAE.",
-        "On Stanwix Street, the scheduled closure between Fort Duquesne Boulevard and Liberty Avenue runs from 2 p.m. Thursday to 3 a.m. Friday.",
-        "Penn Avenue is scheduled to close from Ninth Street to Stanwix at 6 p.m. and reopen at 1 a.m. If you are coming Downtown for dinner, those restrictions start well before the entertainment."
+        "Stanwix Street closes between Fort Duquesne Boulevard and Liberty Avenue at 2 p.m. Thursday. That stretch is scheduled to reopen at 3 a.m. on New Year’s Day.",
+        "Penn Avenue closes from Ninth Street to Stanwix at 6 p.m. The Pittsburgh Cultural Trust expects it to reopen at 1 a.m. Friday.",
+        "Ticketed indoor shows start at 7 p.m. in the Cultural District. For the outdoor celebration, head to Arts Landing for live performances, ice sculptures and food trucks.",
+        "The River of Light procession leads to Stanwix Street for the countdown. Pittsburgh’s ball goes up at midnight, followed by fireworks to welcome 2027."
       ]
     },
     "https://www.wtae.com/article/steelers-drew-allar-first-start-mccarthy-play-calling/74805740": {
@@ -307,7 +308,60 @@
         "The call came in around 12:30 p.m. on Dec. 28 for the 900 block of Behan.",
         "Crews brought the one-alarm fire under control quickly. The city’s initial account left the cause under investigation."
       ]
+    },
+    "https://www.publicsource.org/year-in-visual-news-photos-pittsburgh-2026/": {
+      "title": "Pittsburgh’s year in pictures, from Clairton to the NFL Draft",
+      "summary": "Public Source’s photographers revisited Clairton after the coke works explosion and covered the crowds at April’s NFL Draft. Their year-end collection puts both sides of 2026 in view.",
+      "category": "around",
+      "body": [
+        "In the Mon Valley, the team returned six months after the blast to see how residents were doing. The community was also adjusting to a change in leadership at City Hall and new ownership at U.S. Steel.",
+        "The collection follows Corey O’Connor into the Pittsburgh mayor’s office and takes readers back to the spring draft festivities.",
+        "There’s a practical stop in the retrospective, too. Public Source worked with local creators to map meals that cost around $15 across Pittsburgh."
+      ]
+    },
+    "https://penncapital-star.com/pa-history-legacy/york-county-community-is-reviving-new-years-eve-drops-to-welcome-2027/": {
+      "title": "West York brings back a six-foot dog bone for New Year’s Eve",
+      "summary": "While Pittsburgh raises a ball, a York County borough is dropping a giant dog bone at midnight. West York last used the prop to welcome 2022.",
+      "category": "odd",
+      "body": [
+        "The choice makes sense to the neighbors. The local high school’s teams are the Bulldogs, and former mayor Shawn Mauck designed the decoration with them in mind.",
+        "A sign company made the six-foot bone for the earlier celebration. Mauck told the Pennsylvania Capital-Star that finding sponsors for another drop took several years."
+      ]
+    },
+    "https://www.wtae.com/article/anti-war-protesters-gather-downtown-pittsburgh-strike-cuba/74821197": {
+      "title": "Protesters return to Downtown Pittsburgh over U.S. strikes on Cuba",
+      "summary": "Demonstrators gathered outside the federal building Wednesday evening for a second night of protests. Organizers urged Congress to act on a war powers resolution.",
+      "category": "latest",
+      "body": [
+        "WTAE reports that the Pittsburgh gathering was part of a national protest organized by the Party for Socialism and Liberation after Monday’s strikes.",
+        "The group directed its message at federal lawmakers. Protesters called for Congress to exercise its authority over further military action."
+      ]
     }
   },
-  "posts": []
+  "posts": [
+    {
+      "id": "784bb933a93a01b7",
+      "date": "2026-12-31T12:50:38Z",
+      "category": "sports",
+      "title": "Penguins visit Ottawa for a 2 p.m. New Year’s Eve start",
+      "summary": "Pittsburgh closes out 2026 on the road against the Senators. The afternoon game at Canadian Tire Centre starts at 2 p.m. Eastern on Thursday.",
+      "body": [
+        "Fans in Pittsburgh can watch on SportsNet Pittsburgh or listen on 105.9 The X.",
+        "Five of the Penguins’ last seven games in Ottawa went to overtime, according to the team’s preview. Pittsburgh picked up at least one point in six of those visits."
+      ],
+      "links": [
+        {
+          "name": "Pittsburgh Penguins",
+          "url": "https://www.nhl.com/penguins/news/game-preview-12-31-26-at-ottawa-senators",
+          "date": "2026-12-31T12:50:38Z"
+        },
+        {
+          "name": "NHL schedule",
+          "url": "https://www.nhl.com/schedule/2026-12-31",
+          "date": "2026-12-31T12:50:38Z"
+        }
+      ],
+      "until": "2026-12-31T19:00:00Z"
+    }
+  ]
 }

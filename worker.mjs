@@ -103,6 +103,7 @@ export class PittsburghIndex {
       if (!state?.data) await this.refresh("initial");
       else {
         for (const a of state.data.stories) a.photo = photo(a);
+        state.data.brief.recordings = recordings;
         this.cached = JSON.stringify(state.data);
         this.checked = Date.parse(state.data.updated);
       }

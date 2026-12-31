@@ -54,7 +54,7 @@ def subscription():
 def status(info, today, used=0):
     reset = int(info["next_character_count_reset_unix"])
     left = int(info["character_limit"]) - int(info["character_count"])
-    used += 868 if reset == RESET else 0
+    used += (405 + 463 + 206) if reset == RESET else 0
     budget = max(0, min(CAP - used, left - RESERVE))
     locked = (
         info.get("allowed_to_extend_character_limit") is not False

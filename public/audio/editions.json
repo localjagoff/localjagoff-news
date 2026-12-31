@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-31",
+    "edition": "Morning",
+    "voice": "Chris",
+    "duration": 24.08,
+    "src": "/audio/2026-12-31-morning.mp3",
+    "transcript": "It’s New Year’s Eve, Pittsburgh. This is Local Jagoff News.\n\nThe Pens play the Senators in Ottawa at two this afternoon. By the time the puck drops, part of Stanwix Street will be closed for First Night. Penn Avenue joins the party at six, between Ninth and Stanwix.\n\nHead for Arts Landing at nine. Fireworks at midnight. And with a low of twenty-six tonight, wear the good coat. The one you can barely drive in.",
+    "stories": [
+      "game-preview-12-31-26-at-ottawa-senators",
+      "74819228"
+    ]
+  },
+  {
     "date": "2026-12-30",
     "edition": "Evening",
     "voice": "Chris",
